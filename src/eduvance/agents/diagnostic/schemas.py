@@ -132,3 +132,22 @@ def to_diagnosis(
         alternative_cause=data["alternative_cause"],
         discriminating_question=questions.get(label),
     )
+
+
+def diagnosis_payload(
+    *,
+    statement: str,
+    production: str,
+    catalogue: list[str],
+    diagnosis: Diagnosis,
+) -> dict[str, JsonValue]:
+    """Charge utile de l'événement qui inscrit un diagnostic au journal."""
+    codes: list[JsonValue] = list(catalogue)
+    return {
+        "statement": statement,
+        "production": production,
+        # Hypothèse classée ; la question discriminante la confirme ou l'écarte.
+        "status": "hypothesis",
+        "catalogue": codes,
+        "diagnosis": diagnosis.to_payload(),
+    }

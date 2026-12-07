@@ -128,3 +128,12 @@ async def test_model_call_is_time_bounded() -> None:
     agent = DiagnosticAgent(Slow("TST-101"), DiagnosticLimits(0.05, 0.5))
     with pytest.raises(TimeoutError):
         await agent.run(statement="é", production="p", fiches=FICHES)
+
+
+def test_prompt_neutralizes_cross_production_cues() -> None:
+    """Le Diagnostic ne voit qu'une production : la répétition d'une erreur
+    est l'affaire du jumeau, pas un motif d'abstention."""
+    system, _ = build_messages(statement="é", production="p", fiches=FICHES)
+    text = str(system.content)
+    assert "ne les compte ni pour ni contre" in text
+    assert "Une seule erreur" not in text

@@ -25,18 +25,36 @@ from eduvance.agents.diagnostic.openai_classifier import OpenAIClassifier
 from eduvance.agents.diagnostic.prompts import PROMPT_VERSION
 from eduvance.catalogue.models import Misconception
 from eduvance.cli import database_url_from_env, run_async
+from eduvance.config import Settings
 from eduvance.db.repositories.misconceptions import MisconceptionRepository
-from eduvance.evaluation.diagnostic_metrics import DiagnosticReport, compute_report
+from eduvance.evaluation.diagnostic_metrics import (
+    DiagnosticReport,
+    compute_report,
+    resolve_expected,
+)
 
 HERE = Path(__file__).resolve().parent
 GOLDEN = HERE / "golden.jsonl"
 REPORTS = HERE / "reports"
 
 
-def _load_golden(limit: int | None) -> list[dict[str, Any]]:
+def _load_golden(limit: int | None, subset: str | None) -> list[dict[str, Any]]:
     lines = GOLDEN.read_text(encoding="utf-8").splitlines()
     items = [json.loads(line) for line in lines if line.strip()]
+    for item in items:
+        item.setdefault("subset", "base")
+    if subset:
+        items = [i for i in items if i["subset"] == subset]
     return items[:limit] if limit else items
+
+
+def _subset_lines(rows: list[dict[str, Any]]) -> list[str]:
+    lines = []
+    for subset in sorted({r["subset"] for r in rows}):
+        part = [r for r in rows if r["subset"] == subset]
+        ok = sum(1 for r in part if r["expected"] == r["predicted"])
+        lines.append(f"- `{subset}` : {ok}/{len(part)}")
+    return lines
 
 
 async def _load_catalogue(conninfo: str) -> list[Misconception]:
@@ -62,6 +80,10 @@ def _markdown(
         f"Exactitude : {report.correct}/{report.total} · "
         f"taux `unclassified` : {_pct(report.unclassified_rate)} (AC-5 : 10 à 40 %)",
         "",
+        "Par sous-ensemble :",
+        "",
+        *_subset_lines(rows),
+        "",
         "| Étiquette | Attendus | Prédits | VP | FP | FN | Précision | Rappel |"
         " Part de FP (AC-4 < 15 %) |",
         "|---|---|---|---|---|---|---|---|---|",
@@ -76,25 +98,35 @@ def _markdown(
         "",
         "## Erreurs",
         "",
-        "| id | attendu | prédit | confiance | indices |",
-        "|---|---|---|---|---|",
+        "| id | sous-ensemble | étiquettes | attendu | prédit | confiance | indices |",
+        "|---|---|---|---|---|---|---|",
     ]
     for r in rows:
         if r["expected"] != r["predicted"]:
             cues = "; ".join(r.get("observed_cues", [])).replace("|", "\\|")
             lines.append(
-                f"| {r['id']} | {r['expected']} | {r['predicted']} |"
+                f"| {r['id']} | {r['subset']} | {', '.join(r['tags'])} |"
+                f" {r['expected']} | {r['predicted']} |"
                 f" {r.get('confidence', '—')} | {cues or r.get('error', '')} |"
             )
     return "\n".join(lines) + "\n"
 
 
-async def evaluate(limit: int | None, concurrency: int) -> Path:
+async def evaluate(limit: int | None, concurrency: int, subset: str | None) -> Path:
     api_key = os.environ.get("OPENAI_API_KEY")
     if not api_key:
         raise SystemExit("OPENAI_API_KEY est requis.")
-    model = os.environ.get("DIAGNOSTIC_MODEL", "gpt-6-luna")
-    threshold = float(os.environ.get("DIAGNOSTIC_ABSTENTION_THRESHOLD", "0.5"))
+    # Mêmes valeurs par défaut que l'application : on évalue ce qui tourne.
+    defaults = {name: field.default for name, field in Settings.model_fields.items()}
+    model = os.environ.get("DIAGNOSTIC_MODEL", defaults["diagnostic_model"])
+    threshold = float(
+        os.environ.get(
+            "DIAGNOSTIC_ABSTENTION_THRESHOLD",
+            defaults["diagnostic_abstention_threshold"],
+        )
+    )
+    max_tokens = int(defaults["diagnostic_max_output_tokens"])
+    timeout = float(defaults["diagnostic_timeout_seconds"])
 
     fiches = await _load_catalogue(database_url_from_env())
     if not fiches:
@@ -104,16 +136,27 @@ async def evaluate(limit: int | None, concurrency: int) -> Path:
         )
     agent = DiagnosticAgent(
         OpenAIClassifier(
-            model=model, api_key=api_key, max_output_tokens=600, timeout_seconds=30
+            model=model,
+            api_key=api_key,
+            max_output_tokens=max_tokens,
+            timeout_seconds=timeout,
         ),
-        DiagnosticLimits(timeout_seconds=65, abstention_threshold=threshold),
+        DiagnosticLimits(
+            timeout_seconds=timeout * 2 + 5, abstention_threshold=threshold
+        ),
     )
-    golden = _load_golden(limit)
+    golden = _load_golden(limit, subset)
     semaphore = asyncio.Semaphore(concurrency)
 
     async def one(item: dict[str, Any]) -> dict[str, Any]:
         async with semaphore:
-            row: dict[str, Any] = {"id": item["id"], "expected": item["expected"]}
+            row: dict[str, Any] = {
+                "id": item["id"],
+                "subset": item["subset"],
+                "tags": item.get("tags", []),
+                "gold": item["expected"],
+                "also_acceptable": item.get("also_acceptable", []),
+            }
             try:
                 d = await agent.run(
                     statement=item["statement"],
@@ -121,11 +164,16 @@ async def evaluate(limit: int | None, concurrency: int) -> Path:
                     fiches=fiches,
                 )
             except Exception as exc:  # une erreur compte comme une abstention
-                return row | {
+                row |= {
                     "predicted": "unclassified",
                     "error": f"{type(exc).__name__}: {exc}",
                 }
-            return row | {"predicted": d.label} | d.to_payload()
+            else:
+                row |= {"predicted": d.label} | d.to_payload()
+            row["expected"] = resolve_expected(
+                row["gold"], row["predicted"], row["also_acceptable"]
+            )
+            return row
 
     started = datetime.now(UTC)
     rows = await asyncio.gather(*(one(item) for item in golden))
@@ -136,6 +184,7 @@ async def evaluate(limit: int | None, concurrency: int) -> Path:
         "model": model,
         "prompt_version": PROMPT_VERSION,
         "abstention_threshold": threshold,
+        "max_output_tokens": max_tokens,
         "catalogue": codes,
         "golden_size": len(golden),
     }
@@ -158,8 +207,9 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--limit", type=int, default=None)
     parser.add_argument("--concurrency", type=int, default=4)
+    parser.add_argument("--subset", choices=["base", "hard"], default=None)
     args = parser.parse_args()
-    md = run_async(evaluate(args.limit, args.concurrency))
+    md = run_async(evaluate(args.limit, args.concurrency, args.subset))
     sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
     print(md.read_text(encoding="utf-8"))
     print(f"Rapport : {md}")

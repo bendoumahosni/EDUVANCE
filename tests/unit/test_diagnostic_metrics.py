@@ -2,7 +2,7 @@
 
 import pytest
 
-from eduvance.evaluation.diagnostic_metrics import compute_report
+from eduvance.evaluation.diagnostic_metrics import compute_report, resolve_expected
 
 
 def test_per_label_counts() -> None:
@@ -30,3 +30,13 @@ def test_never_predicted_label_has_undefined_precision() -> None:
     report = compute_report([("A", "unclassified")], ["A"])
     a = report.per_label[0]
     assert a.precision is None and a.false_discovery_rate is None
+
+
+def test_double_reading_accepts_either_label() -> None:
+    assert resolve_expected("DER-009", "DER-005", ["DER-005"]) == "DER-005"
+    assert resolve_expected("DER-009", "DER-009", ["DER-005"]) == "DER-009"
+
+
+def test_double_reading_still_penalizes_other_labels() -> None:
+    assert resolve_expected("DER-009", "DER-001", ["DER-005"]) == "DER-009"
+    assert resolve_expected("DER-009", "unclassified") == "DER-009"

@@ -69,3 +69,15 @@ def compute_report(
         unclassified_rate=sum(1 for _, p in pairs if p == UNCLASSIFIED) / len(pairs),
         per_label=tuple(per_label),
     )
+
+
+def resolve_expected(
+    expected: str, predicted: str, also_acceptable: Sequence[str] = ()
+) -> str:
+    """Étiquette de référence effective pour un cas à double lecture.
+
+    Certains cas portent deux erreurs, ou relèvent d'une frontière que le
+    référent doit trancher : la prédiction est juste si elle est l'une des
+    étiquettes défendables. Sinon l'étiquette principale fait foi.
+    """
+    return predicted if predicted in also_acceptable else expected
