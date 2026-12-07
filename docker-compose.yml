@@ -1,0 +1,69 @@
+# Pile de développement : API + Postgres (pgvector) + Keycloak.
+# Lancer depuis ce dossier :  docker compose up -d --build
+
+services:
+
+  db:
+    # PostgreSQL 16 avec pgvector (cahier des charges §10).
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    ports:
+      # Port 5433 côté hôte : 5432 est souvent déjà pris par un autre projet.
+      # Limité à 127.0.0.1 : la base n'est pas exposée sur le réseau.
+      - "127.0.0.1:5433:5432"
+
+  migrate:
+    # Service éphémère : applique les migrations puis s'arrête.
+    build: .
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+    command: alembic upgrade head
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  keycloak:
+    # start-dev : HTTP et base embarquée. Développement uniquement.
+    image: quay.io/keycloak/keycloak:26.0
+    command: start-dev
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN:-admin}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-admin}
+    ports:
+      - "8080:8080"
+    volumes:
+      - keycloak_data:/opt/keycloak/data
+
+  api:
+    build: .
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      # L'émetteur doit être identique au claim "iss" du jeton, obtenu depuis
+      # le PC, donc "localhost" ; les clés publiques sont lues depuis le conteneur.
+      OIDC_ISSUER: http://localhost:8080/realms/${KEYCLOAK_REALM:-eduvance}
+      OIDC_JWKS_URL: http://keycloak:8080/realms/${KEYCLOAK_REALM:-eduvance}/protocol/openid-connect/certs
+      OIDC_AUDIENCE: ${OIDC_AUDIENCE:-eduvance}
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    ports:
+      - "8000:8000"
+
+volumes:
+  pgdata:
+  keycloak_data:

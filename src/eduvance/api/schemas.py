@@ -1,0 +1,175 @@
+"""Schémas Pydantic de l'API."""
+
+from datetime import datetime
+from typing import Literal, Self
+from uuid import UUID
+
+from pydantic import (
+    AwareDatetime,
+    BaseModel,
+    ConfigDict,
+    Field,
+    JsonValue,
+    model_validator,
+)
+
+from eduvance.catalogue.models import MISCONCEPTION_CODE_PATTERN
+from eduvance.twin.models import (
+    Event,
+    EvidenceKind,
+    MasteryState,
+    NewEvent,
+    Outcome,
+)
+
+
+class HealthResponse(BaseModel):
+    status: Literal["ok"]
+
+
+class EventIn(BaseModel):
+    """Preuve à inscrire au journal.
+
+    `id` est fourni par l'émetteur : c'est la clé d'idempotence. Rejouer une
+    requête après une coupure réseau ne crée pas de doublon.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    id: UUID
+    student_id: UUID
+    occurred_at: AwareDatetime
+    kind: EvidenceKind
+    outcome: Outcome | None = None
+    notion_id: str = Field(min_length=1, max_length=64)
+    misconception: str | None = Field(default=None, pattern=MISCONCEPTION_CODE_PATTERN)
+    payload: dict[str, JsonValue] = Field(default_factory=dict)
+    source: str = Field(min_length=1, max_length=128)
+
+    @model_validator(mode="after")
+    def _check_consistency(self) -> Self:
+        if self.kind is EvidenceKind.DISPUTE:
+            if self.outcome is not None:
+                raise ValueError("Une contestation n'a pas d'issue (outcome).")
+        elif self.outcome is None:
+            raise ValueError("L'issue (outcome) est requise pour ce type de preuve.")
+        if self.misconception is not None and self.outcome is Outcome.SUCCESS:
+            raise ValueError("Une conception erronée exclut un succès.")
+        return self
+
+    def to_domain(self) -> NewEvent:
+        return NewEvent(
+            id=self.id,
+            student_id=self.student_id,
+            occurred_at=self.occurred_at,
+            kind=self.kind,
+            outcome=self.outcome,
+            notion_id=self.notion_id,
+            misconception=self.misconception,
+            payload=self.payload,
+            source=self.source,
+        )
+
+
+class EventOut(BaseModel):
+    id: UUID
+    seq: int
+    recorded_at: datetime
+    student_id: UUID
+    occurred_at: datetime
+    kind: EvidenceKind
+    outcome: Outcome | None
+    notion_id: str
+    misconception: str | None
+    payload: dict[str, JsonValue]
+    source: str
+
+    @classmethod
+    def from_domain(cls, event: Event) -> Self:
+        return cls(
+            id=event.id,
+            seq=event.seq,
+            recorded_at=event.recorded_at,
+            student_id=event.student_id,
+            occurred_at=event.occurred_at,
+            kind=event.kind,
+            outcome=event.outcome,
+            notion_id=event.notion_id,
+            misconception=event.misconception,
+            payload=event.payload,
+            source=event.source,
+        )
+
+
+class EvidenceSummary(BaseModel):
+    """Ce sur quoi repose l'estimation, pour pouvoir l'expliquer à l'élève."""
+
+    autonomous_success: float
+    autonomous_failure: float
+    assisted_count: int
+    dispute_count: int
+    event_count: int
+
+
+class NotionMastery(BaseModel):
+    """Maîtrise d'une notion. `estimate` et `confidence` ne sont jamais fusionnés."""
+
+    notion_id: str
+    estimate: float = Field(ge=0, le=1, description="Maîtrise estimée")
+    confidence: float = Field(ge=0, le=1, description="Confiance dans l'estimation")
+    evidence: EvidenceSummary
+    last_event_at: datetime
+
+    @classmethod
+    def from_domain(cls, state: MasteryState) -> Self:
+        return cls(
+            notion_id=state.notion_id,
+            estimate=float(state.estimate),
+            confidence=float(state.confidence),
+            evidence=EvidenceSummary(
+                autonomous_success=float(state.autonomous_success),
+                autonomous_failure=float(state.autonomous_failure),
+                assisted_count=state.assisted_count,
+                dispute_count=state.dispute_count,
+                event_count=state.event_count,
+            ),
+            last_event_at=state.last_event_at,
+        )
+
+
+class TwinOut(BaseModel):
+    student_id: UUID
+    notions: list[NotionMastery]
+
+
+class DiagnosticRequest(BaseModel):
+    """Production jugée incorrecte, soumise à un exercice connu.
+
+    Aucune donnée identifiante dans `statement` ni `production` : seuls ces
+    deux champs partent vers le modèle.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    event_id: UUID
+    student_id: UUID
+    notion_id: str = Field(min_length=1, max_length=64)
+    occurred_at: AwareDatetime
+    # Bornes de taille : coût d'appel borné (invariant 12).
+    statement: str = Field(min_length=1, max_length=4000, description="LaTeX")
+    production: str = Field(min_length=1, max_length=4000, description="LaTeX")
+
+
+class DiagnosisOut(BaseModel):
+    label: str
+    confidence: float
+    abstained: bool
+    observed_cues: list[str]
+    second_hypothesis: str | None
+    alternative_cause: str | None
+    discriminating_question: str | None
+
+
+class DiagnosticOut(BaseModel):
+    event: EventOut
+    diagnosis: DiagnosisOut
