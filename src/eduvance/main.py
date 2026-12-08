@@ -6,11 +6,14 @@ from contextlib import AbstractAsyncContextManager, asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 
 from eduvance import __version__
 from eduvance.agents.diagnostic.graph import DiagnosticAgent, DiagnosticLimits
 from eduvance.agents.diagnostic.openai_classifier import OpenAIClassifier
-from eduvance.api.routers import diagnostics, events, health, twin
+from eduvance.agents.session.graph import SessionGraph
+from eduvance.agents.tutor.agent import TutorAgent, TutorLimits
+from eduvance.api.routers import diagnostics, events, health, sessions, twin
 from eduvance.config import Settings, get_settings
 from eduvance.db.pool import create_pool
 from eduvance.logging_setup import setup_logging
@@ -20,17 +23,22 @@ logger = logging.getLogger(__name__)
 Lifespan = Callable[[FastAPI], AbstractAsyncContextManager[None]]
 
 
-def build_diagnostic_agent(settings: Settings) -> DiagnosticAgent | None:
-    """Agent Diagnostic, ou None si aucune clé de modèle n'est configurée."""
+def build_classifier(settings: Settings) -> OpenAIClassifier | None:
+    """Classifieur partagé par les agents, ou None sans clé de modèle."""
     if not settings.openai_api_key:
-        logger.warning("OPENAI_API_KEY absente : /diagnostics répondra 503.")
+        logger.warning("OPENAI_API_KEY absente : diagnostic et séances répondront 503.")
         return None
-    classifier = OpenAIClassifier(
+    return OpenAIClassifier(
         model=settings.diagnostic_model,
         api_key=settings.openai_api_key,
         max_output_tokens=settings.diagnostic_max_output_tokens,
         timeout_seconds=settings.diagnostic_timeout_seconds,
     )
+
+
+def build_diagnostic_agent(
+    settings: Settings, classifier: OpenAIClassifier
+) -> DiagnosticAgent:
     return DiagnosticAgent(
         classifier,
         DiagnosticLimits(
@@ -41,14 +49,39 @@ def build_diagnostic_agent(settings: Settings) -> DiagnosticAgent | None:
     )
 
 
+def build_tutor_agent(settings: Settings, classifier: OpenAIClassifier) -> TutorAgent:
+    return TutorAgent(
+        classifier,
+        TutorLimits(
+            timeout_seconds=settings.tutor_timeout_seconds * 2 + 5,
+            verdict_threshold=settings.tutor_verdict_threshold,
+        ),
+    )
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-    """Ouvre le pool au démarrage, le ferme à l'arrêt."""
+    """Ouvre le pool et le checkpointer au démarrage, les ferme à l'arrêt."""
     settings = get_settings()
     setup_logging(settings.log_level)
     async with create_pool(settings.database_url, settings) as pool:
         app.state.pool = pool
-        app.state.diagnostic_agent = build_diagnostic_agent(settings)
+        # Tables du checkpointer : créées si absentes, sans effet sinon.
+        checkpointer = AsyncPostgresSaver(pool)
+        await checkpointer.setup()
+
+        classifier = build_classifier(settings)
+        app.state.diagnostic_agent = None
+        app.state.session_graph = None
+        if classifier is not None:
+            diagnostic = build_diagnostic_agent(settings, classifier)
+            app.state.diagnostic_agent = diagnostic
+            app.state.session_graph = SessionGraph(
+                diagnostic,
+                build_tutor_agent(settings, classifier),
+                checkpointer,
+                settings.diagnostic_model,
+            )
         logger.info("Pool Postgres ouvert.")
         yield
     logger.info("Pool Postgres fermé.")
@@ -75,6 +108,7 @@ def create_app(lifespan_handler: Lifespan = lifespan) -> FastAPI:
     app.include_router(events.router)
     app.include_router(twin.router)
     app.include_router(diagnostics.router)
+    app.include_router(sessions.router)
     return app
 
 

@@ -9,10 +9,9 @@ from dataclasses import dataclass
 from datetime import datetime
 from uuid import UUID
 
-from pydantic import JsonValue
-
 from eduvance.agents.diagnostic.graph import DiagnosticAgent
 from eduvance.agents.diagnostic.prompts import PROMPT_VERSION
+from eduvance.agents.diagnostic.schemas import diagnosis_payload
 from eduvance.db.pool import DictPool
 from eduvance.db.repositories.events import EventRepository
 from eduvance.db.repositories.misconceptions import MisconceptionRepository
@@ -73,15 +72,12 @@ class DiagnosticService:
             production=submission.production,
             fiches=fiches,
         )
-        payload: dict[str, JsonValue] = {
-            "statement": submission.statement,
-            "production": submission.production,
-            # Hypothèse classée, pas encore confirmée par la question
-            # discriminante (itération 3).
-            "status": "hypothesis",
-            "catalogue": [f.code for f in fiches],
-            "diagnosis": diagnosis.to_payload(),
-        }
+        payload = diagnosis_payload(
+            statement=submission.statement,
+            production=submission.production,
+            catalogue=[f.code for f in fiches],
+            diagnosis=diagnosis,
+        )
         event, created = await self._engine.record_event(
             NewEvent(
                 id=submission.event_id,

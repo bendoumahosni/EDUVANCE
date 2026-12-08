@@ -105,3 +105,50 @@ class FakeClassifier:
 
     def sent_text(self) -> str:
         return "\n".join(str(m.content) for call in self.calls for m in call)
+
+
+class ScriptedClassifier:
+    """Double déterministe pour plusieurs agents : la réponse dépend du schéma
+    demandé (DiagnosticOutput, AnswerAssessmentOutput, InterventionOutput)."""
+
+    def __init__(self, responses: dict[str, dict[str, Any]]) -> None:
+        self.responses = responses
+        self.calls: list[tuple[str, list[Any]]] = []
+
+    async def __call__(self, messages: Any, schema: Any) -> Any:
+        self.calls.append((schema.__name__, list(messages)))
+        return schema(**self.responses[schema.__name__])
+
+    def schemas_called(self) -> list[str]:
+        return [name for name, _ in self.calls]
+
+    def sent_text(self) -> str:
+        return "\n".join(str(m.content) for _, call in self.calls for m in call)
+
+
+def session_script(
+    *,
+    label: str,
+    verdict: str = "confirms",
+    verdict_confidence: float = 0.9,
+    palier: int = 2,
+) -> dict[str, dict[str, Any]]:
+    return {
+        "DiagnosticOutput": {
+            "observed_cues": ["facteur interne absent"],
+            "label": label,
+            "confidence": 0.9,
+            "second_hypothesis": None,
+            "alternative_cause": "calculation" if label == "unclassified" else None,
+        },
+        "AnswerAssessmentOutput": {
+            "observed": ["l'élève maintient sa règle"],
+            "verdict": verdict,
+            "confidence": verdict_confidence,
+        },
+        "InterventionOutput": {
+            "palier": palier,
+            "kind": "counterexample",
+            "message": "Dérive $(2x)^2$ de deux façons et compare.",
+        },
+    }

@@ -1,0 +1,131 @@
+"""Service de séance : propriété, verrou, graphe, journal.
+
+Le graphe ne voit jamais l'identifiant de l'élève : ce service le garde dans
+la table `sessions` et l'ajoute seulement au moment d'inscrire les événements.
+"""
+
+import logging
+import uuid
+from dataclasses import dataclass
+from datetime import datetime
+from uuid import UUID
+
+from eduvance.agents.session.graph import SessionGraph, SessionTurn
+from eduvance.agents.session.state import PlannedEvent
+from eduvance.db.pool import DictPool
+from eduvance.db.repositories.misconceptions import MisconceptionRepository
+from eduvance.db.repositories.sessions import SessionRecord, SessionRepository
+from eduvance.services.diagnostic_service import EmptyCatalogueError
+from eduvance.services.knowledge_engine import KnowledgeEngine
+from eduvance.twin.models import EvidenceKind, NewEvent, Outcome
+
+logger = logging.getLogger(__name__)
+
+
+class SessionNotFoundError(Exception):
+    """Séance inconnue, ou appartenant à un autre élève."""
+
+
+class SessionConflictError(Exception):
+    """Séance déjà existante, close, ou réponse simultanée en cours."""
+
+
+@dataclass(frozen=True, slots=True)
+class SessionStart:
+    session_id: UUID
+    student_id: UUID
+    notion_id: str
+    statement: str
+    production: str
+
+
+class SessionService:
+    def __init__(
+        self, pool: DictPool, graph: SessionGraph, engine: KnowledgeEngine
+    ) -> None:
+        self._pool = pool
+        self._graph = graph
+        self._engine = engine
+
+    async def start(self, request: SessionStart) -> SessionTurn:
+        async with self._pool.connection() as conn:
+            if await SessionRepository(conn).get(request.session_id) is not None:
+                raise SessionConflictError(str(request.session_id))
+            fiches = await MisconceptionRepository(conn).list_active()
+        if not fiches:
+            raise EmptyCatalogueError
+
+        turn = await self._graph.start(
+            str(request.session_id),
+            statement=request.statement,
+            production=request.production,
+            fiches=fiches,
+        )
+        record = SessionRecord(
+            id=request.session_id,
+            student_id=request.student_id,
+            notion_id=request.notion_id,
+            mode="explain_my_error",
+            status="awaiting_answer" if turn.awaiting_answer else "closed",
+        )
+        async with self._pool.connection() as conn:
+            if not await SessionRepository(conn).create(record):
+                raise SessionConflictError(str(request.session_id))
+        await self._journal(record, turn.planned_events)
+        return turn
+
+    async def answer(
+        self, session_id: UUID, *, student_id: UUID | None, answer: str
+    ) -> SessionTurn:
+        """Reprend la séance avec la réponse de l'élève.
+
+        `student_id` à None : appel d'un service autorisé (rôle twin-writer).
+        """
+        async with self._pool.connection() as conn, conn.transaction():
+            sessions = SessionRepository(conn)
+            record = await sessions.lock(session_id)
+            if record is None:
+                if await sessions.get(session_id) is None:
+                    raise SessionNotFoundError(str(session_id))
+                raise SessionConflictError("Réponse déjà en cours de traitement.")
+            if student_id is not None and record.student_id != student_id:
+                raise SessionNotFoundError(str(session_id))
+            if record.status != "awaiting_answer":
+                raise SessionConflictError("Séance close.")
+
+            turn = await self._graph.answer(str(session_id), answer)
+            await sessions.set_status(
+                session_id, "awaiting_answer" if turn.awaiting_answer else "closed"
+            )
+        await self._journal(record, turn.planned_events)
+        return turn
+
+    async def owner(self, session_id: UUID) -> UUID | None:
+        async with self._pool.connection() as conn:
+            record = await SessionRepository(conn).get(session_id)
+        return record.student_id if record else None
+
+    async def _journal(
+        self, record: SessionRecord, planned: list[PlannedEvent]
+    ) -> None:
+        """Inscrit les événements planifiés. Idempotent : chaque événement a un
+        identifiant dérivé de la séance, et le Knowledge Engine ignore une
+        resoumission identique."""
+        for event in planned:
+            await self._engine.record_event(
+                NewEvent(
+                    id=uuid.uuid5(record.id, event["key"]),
+                    student_id=record.student_id,
+                    occurred_at=datetime.fromisoformat(event["occurred_at"]),
+                    kind=EvidenceKind(event["kind"]),
+                    outcome=Outcome(event["outcome"]),
+                    notion_id=record.notion_id,
+                    misconception=event["misconception"],
+                    payload=event["payload"],
+                    source=event["source"],
+                )
+            )
+        if planned:
+            logger.info(
+                "Séance %s : %d événement(s) au journal", record.id, len(planned)
+            )

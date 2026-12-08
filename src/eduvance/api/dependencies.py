@@ -6,10 +6,12 @@ from typing import Annotated
 from fastapi import Depends, HTTPException, Request, status
 
 from eduvance.agents.diagnostic.graph import DiagnosticAgent
+from eduvance.agents.session.graph import SessionGraph
 from eduvance.config import get_settings
 from eduvance.db.pool import DictPool
 from eduvance.services.diagnostic_service import DiagnosticService
 from eduvance.services.knowledge_engine import KnowledgeEngine
+from eduvance.services.session_service import SessionService
 
 
 def get_pool(request: Request) -> DictPool:
@@ -46,3 +48,24 @@ def get_diagnostic_service(
 
 
 DiagnosticServiceDep = Annotated[DiagnosticService, Depends(get_diagnostic_service)]
+
+
+def get_session_graph(request: Request) -> SessionGraph:
+    graph: SessionGraph | None = getattr(request.app.state, "session_graph", None)
+    if graph is None:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Les séances ne sont pas configurées.",
+        )
+    return graph
+
+
+def get_session_service(
+    pool: PoolDep,
+    engine: KnowledgeEngineDep,
+    graph: Annotated[SessionGraph, Depends(get_session_graph)],
+) -> SessionService:
+    return SessionService(pool, graph, engine)
+
+
+SessionServiceDep = Annotated[SessionService, Depends(get_session_service)]

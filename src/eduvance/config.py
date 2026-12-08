@@ -32,10 +32,17 @@ class Settings(BaseSettings):
     openai_api_key: str | None = None
     diagnostic_model: str = "gpt-6-luna"
     # Plafonds par appel (invariant 12) : jamais d'opération modèle non bornée.
-    diagnostic_max_output_tokens: int = 600
+    # Les tokens de raisonnement comptent dans ce plafond : à 600, un modèle à
+    # raisonnement l'épuisait avant d'écrire sa réponse (évaluation du 7/12).
+    diagnostic_max_output_tokens: int = 2000
     diagnostic_timeout_seconds: float = 30.0
     # Sous ce seuil, une étiquette de fiche devient « unclassified ».
     diagnostic_abstention_threshold: float = 0.5
+
+    # --- Tuteur (itération 3) ---
+    tutor_timeout_seconds: float = 30.0
+    # Sous ce seuil, un verdict tranché devient « unclear ».
+    tutor_verdict_threshold: float = 0.6
 
     pool_min_size: int = 2
     pool_max_size: int = 10

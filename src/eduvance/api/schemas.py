@@ -173,3 +173,32 @@ class DiagnosisOut(BaseModel):
 class DiagnosticOut(BaseModel):
     event: EventOut
     diagnosis: DiagnosisOut
+
+
+class SessionStartRequest(BaseModel):
+    """Mode « Comprends ton erreur » : l'élève soumet sa production."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    session_id: UUID
+    student_id: UUID
+    notion_id: str = Field(min_length=1, max_length=64)
+    statement: str = Field(min_length=1, max_length=4000, description="LaTeX")
+    production: str = Field(min_length=1, max_length=4000, description="LaTeX")
+
+
+class SessionAnswerRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    answer: str = Field(min_length=1, max_length=2000)
+
+
+class SessionTurnOut(BaseModel):
+    """Ce que voit l'élève : une seule voix, sans étiquette ni confiance.
+
+    Le diagnostic et le verdict restent au journal, consultables via le jumeau.
+    """
+
+    session_id: UUID
+    status: Literal["awaiting_answer", "closed"]
+    message: str

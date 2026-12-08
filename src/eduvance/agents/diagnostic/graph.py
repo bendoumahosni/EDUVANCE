@@ -8,12 +8,11 @@ double déterministe.
 import asyncio
 from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Any, NotRequired, Protocol, TypedDict
+from typing import Any, NotRequired, TypedDict
 
-from langchain_core.messages import BaseMessage
 from langgraph.graph import END, START, StateGraph
-from pydantic import BaseModel
 
+from eduvance.agents.classifier import StructuredClassifier
 from eduvance.agents.diagnostic.prompts import build_messages
 from eduvance.agents.diagnostic.schemas import (
     Diagnosis,
@@ -21,14 +20,6 @@ from eduvance.agents.diagnostic.schemas import (
     to_diagnosis,
 )
 from eduvance.catalogue.models import Misconception
-
-
-class StructuredClassifier(Protocol):
-    """Appelle un modèle et renvoie une instance de `schema`."""
-
-    async def __call__(
-        self, messages: Sequence[BaseMessage], schema: type[BaseModel]
-    ) -> BaseModel: ...
 
 
 @dataclass(frozen=True, slots=True)

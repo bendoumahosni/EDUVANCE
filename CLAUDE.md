@@ -10,16 +10,22 @@ Documents de référence : `docs/cahier-des-charges-v1.4.pdf`, `docs/catalogue.p
 
 ## Itération en cours
 
-**Itération 2 — l'agent Diagnostic, version minimale.** Un graphe LangGraph à un nœud,
-sortie structurée Pydantic sur un vocabulaire **fermé** lu en base : trois fiches
-provisoires (DER-001, DER-005, DER-009) + `unclassified`. Le résultat écrit un
-événement dans le journal. Critère de fin : faux positifs mesurés **par fiche** sur le
-jeu d'évaluation de 20 productions (`evals/diagnostic/golden.jsonl`), écrit avant l'invite.
+**Itération 3 — deux agents et le routage.** Nœud Tuteur, arêtes conditionnelles,
+routeur **déterministe en code**, checkpointer Postgres pour la continuité d'une séance.
+Critère de fin : une séance complète tourne (production → diagnostic → question
+discriminante → réponse de l'élève → remédiation), et un test prouve que le Tuteur ne
+modifie jamais la maîtrise (AC-7).
 
-Hors périmètre : Tuteur, routage, checkpointer (itération 3) ; SymPy (itération 4) ;
-RAG (itération 5) ; Langfuse et coût par séance (itération 6).
+Règle de la séance : tout ce qui suit le diagnostic se passe avec aide, donc s'inscrit
+au journal en `assisted` — jamais une preuve de maîtrise autonome. Le verdict du Tuteur
+sur la réponse confirme ou écarte l'hypothèse ; il ne touche ni l'estimation ni la
+confiance (la vérification mécanique d'une réponse arrive avec SymPy).
 
-Itération 1 (jumeau, journal, projection, test de rejeu) : terminée.
+Hors périmètre : SymPy et mode 2 (itération 4) ; RAG (itération 5) ; Langfuse et coût
+par séance (itération 6).
+
+Terminées : itération 1 (jumeau, journal, projection, rejeu) ; itération 2 (Diagnostic,
+40 cas d'évaluation dans `evals/diagnostic/golden.jsonl`, 0 faux positif par fiche).
 
 Mettre cette section à jour à chaque changement d'itération.
 

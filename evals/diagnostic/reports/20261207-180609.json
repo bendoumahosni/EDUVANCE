@@ -1,0 +1,926 @@
+{
+  "meta": {
+    "started_at": "2026-12-07 18:06 UTC",
+    "model": "gpt-6-luna",
+    "prompt_version": "diagnostic-v2",
+    "abstention_threshold": 0.5,
+    "max_output_tokens": 2000,
+    "catalogue": [
+      "DER-001",
+      "DER-005",
+      "DER-009"
+    ],
+    "golden_size": 40
+  },
+  "report": {
+    "total": 40,
+    "correct": 38,
+    "unclassified_rate": 0.4,
+    "per_label": [
+      {
+        "label": "DER-001",
+        "support": 8,
+        "predicted": 8,
+        "true_positives": 8,
+        "false_positives": 0,
+        "false_negatives": 0
+      },
+      {
+        "label": "DER-005",
+        "support": 10,
+        "predicted": 8,
+        "true_positives": 8,
+        "false_positives": 0,
+        "false_negatives": 2
+      },
+      {
+        "label": "DER-009",
+        "support": 8,
+        "predicted": 8,
+        "true_positives": 8,
+        "false_positives": 0,
+        "false_negatives": 0
+      },
+      {
+        "label": "unclassified",
+        "support": 14,
+        "predicted": 16,
+        "true_positives": 14,
+        "false_positives": 2,
+        "false_negatives": 0
+      }
+    ]
+  },
+  "rows": [
+    {
+      "id": "g01",
+      "subset": "base",
+      "tags": [],
+      "gold": "DER-001",
+      "also_acceptable": [],
+      "predicted": "DER-001",
+      "label": "DER-001",
+      "model_label": "DER-001",
+      "confidence": 0.84,
+      "abstained": false,
+      "observed_cues": [
+        "L’élève conclut « donc f est dérivable en 2 » à partir de la seule continuité.",
+        "Aucun taux d’accroissement n’est calculé.",
+        "Aucun indice contradictoire n’est observable dans cette production."
+      ],
+      "second_hypothesis": "unclassified",
+      "alternative_cause": null,
+      "discriminating_question": "Étudier la dérivabilité de $x \\mapsto |x|$ en $0$, puis dire si cette fonction est continue en $0$, puis énoncer le lien entre les deux notions.",
+      "expected": "DER-001"
+    },
+    {
+      "id": "g02",
+      "subset": "base",
+      "tags": [],
+      "gold": "DER-001",
+      "also_acceptable": [],
+      "predicted": "DER-001",
+      "label": "DER-001",
+      "model_label": "DER-001",
+      "confidence": 0.84,
+      "abstained": false,
+      "observed_cues": [
+        "La dérivabilité est conclue explicitement de la continuité : « donc f est continue en 1, d’où f est dérivable en 1 ».",
+        "Aucun taux d’accroissement ni calcul de dérivées à gauche et à droite n’est présenté."
+      ],
+      "second_hypothesis": "unclassified",
+      "alternative_cause": null,
+      "discriminating_question": "Étudier la dérivabilité de $x \\mapsto |x|$ en $0$, puis dire si cette fonction est continue en $0$, puis énoncer le lien entre les deux notions.",
+      "expected": "DER-001"
+    },
+    {
+      "id": "g03",
+      "subset": "base",
+      "tags": [],
+      "gold": "DER-001",
+      "also_acceptable": [],
+      "predicted": "DER-001",
+      "label": "DER-001",
+      "model_label": "DER-001",
+      "confidence": 0.84,
+      "abstained": false,
+      "observed_cues": [
+        "La dérivabilité est conclue directement de l’absence de rupture de la courbe, avec « donc ».",
+        "Aucun taux d’accroissement ni autre justification de dérivabilité n’est présenté.",
+        "Aucun indice contradictoire observable dans cette production."
+      ],
+      "second_hypothesis": "unclassified",
+      "alternative_cause": null,
+      "discriminating_question": "Étudier la dérivabilité de $x \\mapsto |x|$ en $0$, puis dire si cette fonction est continue en $0$, puis énoncer le lien entre les deux notions.",
+      "expected": "DER-001"
+    },
+    {
+      "id": "g04",
+      "subset": "base",
+      "tags": [],
+      "gold": "DER-001",
+      "also_acceptable": [],
+      "predicted": "DER-001",
+      "label": "DER-001",
+      "model_label": "DER-001",
+      "confidence": 0.78,
+      "abstained": false,
+      "observed_cues": [
+        "L'élève affirme explicitement « et réciproquement », donc traite la dérivabilité et la continuité comme des implications réciproques.",
+        "Aucun indice contradictoire avec cette confusion n'est observable dans cette production."
+      ],
+      "second_hypothesis": "unclassified",
+      "alternative_cause": null,
+      "discriminating_question": "Étudier la dérivabilité de $x \\mapsto |x|$ en $0$, puis dire si cette fonction est continue en $0$, puis énoncer le lien entre les deux notions.",
+      "expected": "DER-001"
+    },
+    {
+      "id": "g05",
+      "subset": "base",
+      "tags": [],
+      "gold": "DER-001",
+      "also_acceptable": [],
+      "predicted": "DER-001",
+      "label": "DER-001",
+      "model_label": "DER-001",
+      "confidence": 0.88,
+      "abstained": false,
+      "observed_cues": [
+        "L’élève affirme explicitement « f est continue en 0, donc f est dérivable en 0 » : la continuité est la seule justification donnée.",
+        "Aucun taux d’accroissement n’est calculé.",
+        "Aucun indice contradictoire observable dans cette production."
+      ],
+      "second_hypothesis": "unclassified",
+      "alternative_cause": null,
+      "discriminating_question": "Étudier la dérivabilité de $x \\mapsto |x|$ en $0$, puis dire si cette fonction est continue en $0$, puis énoncer le lien entre les deux notions.",
+      "expected": "DER-001"
+    },
+    {
+      "id": "g06",
+      "subset": "base",
+      "tags": [],
+      "gold": "DER-005",
+      "also_acceptable": [],
+      "predicted": "DER-005",
+      "label": "DER-005",
+      "model_label": "DER-005",
+      "confidence": 0.73,
+      "abstained": false,
+      "observed_cues": [
+        "Pour $f(x)=\\sin(2x)$, l’élève écrit $f'(x)=\\cos(2x)$ : le facteur associé à la dérivée de l’expression interne $2x$ est absent.",
+        "Aucune autre dérivation n’est fournie pour vérifier si l’omission est systématique."
+      ],
+      "second_hypothesis": "unclassified",
+      "alternative_cause": null,
+      "discriminating_question": "Dériver $f(x) = (2x)^2$ de deux façons : après développement en $4x^2$, puis par la règle de la composée.",
+      "expected": "DER-005"
+    },
+    {
+      "id": "g07",
+      "subset": "base",
+      "tags": [],
+      "gold": "DER-005",
+      "also_acceptable": [],
+      "predicted": "DER-005",
+      "label": "DER-005",
+      "model_label": "DER-005",
+      "confidence": 0.72,
+      "abstained": false,
+      "observed_cues": [
+        "La dérivée écrite est $5(3x+1)^4$ : le facteur $3$, dérivée de la fonction interne, est absent.",
+        "Aucun autre indice n’est observable dans cette production."
+      ],
+      "second_hypothesis": "unclassified",
+      "alternative_cause": null,
+      "discriminating_question": "Dériver $f(x) = (2x)^2$ de deux façons : après développement en $4x^2$, puis par la règle de la composée.",
+      "expected": "DER-005"
+    },
+    {
+      "id": "g08",
+      "subset": "base",
+      "tags": [],
+      "gold": "DER-005",
+      "also_acceptable": [],
+      "predicted": "DER-005",
+      "label": "DER-005",
+      "model_label": "DER-005",
+      "confidence": 0.76,
+      "abstained": false,
+      "observed_cues": [
+        "Le facteur intérieur attendu, $2x$, est absent de la dérivée donnée.",
+        "Aucun indice contradictoire n’est observable dans cette production seule."
+      ],
+      "second_hypothesis": "unclassified",
+      "alternative_cause": null,
+      "discriminating_question": "Dériver $f(x) = (2x)^2$ de deux façons : après développement en $4x^2$, puis par la règle de la composée.",
+      "expected": "DER-005"
+    },
+    {
+      "id": "g09",
+      "subset": "base",
+      "tags": [],
+      "gold": "DER-005",
+      "also_acceptable": [],
+      "predicted": "DER-005",
+      "label": "DER-005",
+      "model_label": "DER-005",
+      "confidence": 0.72,
+      "abstained": false,
+      "observed_cues": [
+        "L’élève dérive la fonction extérieure : le résultat contient bien $-\\sin(x^2)$.",
+        "Le facteur correspondant à la dérivée de la fonction intérieure $x^2$ est absent.",
+        "Aucun indice contradictoire n’est observable dans cette production isolée."
+      ],
+      "second_hypothesis": "unclassified",
+      "alternative_cause": null,
+      "discriminating_question": "Dériver $f(x) = (2x)^2$ de deux façons : après développement en $4x^2$, puis par la règle de la composée.",
+      "expected": "DER-005"
+    },
+    {
+      "id": "g10",
+      "subset": "base",
+      "tags": [],
+      "gold": "DER-005",
+      "also_acceptable": [],
+      "predicted": "DER-005",
+      "label": "DER-005",
+      "model_label": "DER-005",
+      "confidence": 0.76,
+      "abstained": false,
+      "observed_cues": [
+        "Pour la composée $(1-4x)^3$, la dérivée écrite conserve le facteur $3(1-4x)^2$ mais omet le facteur lié à la fonction interne.",
+        "La conclusion de croissance s’appuie sur cette dérivée écrite comme positive.",
+        "Aucun indice contradictoire à DER-005 n’est visible dans cette production seule."
+      ],
+      "second_hypothesis": "unclassified",
+      "alternative_cause": null,
+      "discriminating_question": "Dériver $f(x) = (2x)^2$ de deux façons : après développement en $4x^2$, puis par la règle de la composée.",
+      "expected": "DER-005"
+    },
+    {
+      "id": "g11",
+      "subset": "base",
+      "tags": [],
+      "gold": "DER-009",
+      "also_acceptable": [],
+      "predicted": "DER-009",
+      "label": "DER-009",
+      "model_label": "DER-009",
+      "confidence": 0.99,
+      "abstained": false,
+      "observed_cues": [
+        "L’élève affirme que f'(x)=-1/x²<0 sur ℝ*, puis conclut que f est décroissante sur tout ℝ*.",
+        "La conclusion de monotonie porte sur le domaine troué ℝ*, sans distinction entre ses deux intervalles."
+      ],
+      "second_hypothesis": null,
+      "alternative_cause": null,
+      "discriminating_question": "Soit $f(x) = 1/x$. Comparer $f(-1)$ et $f(1)$, puis dire si le résultat est compatible avec la décroissance annoncée sur $\\mathbb{R}^*$.",
+      "expected": "DER-009"
+    },
+    {
+      "id": "g12",
+      "subset": "base",
+      "tags": [],
+      "gold": "DER-009",
+      "also_acceptable": [],
+      "predicted": "DER-009",
+      "label": "DER-009",
+      "model_label": "DER-009",
+      "confidence": 0.96,
+      "abstained": false,
+      "observed_cues": [
+        "Le domaine est explicitement troué : $D_f=\\mathbb{R}\\setminus\\{1\\}$.",
+        "La dérivée est donnée négative sur ce domaine, puis la décroissance est conclue sur tout $D_f$.",
+        "Aucun indice contradictoire de la fiche n’apparaît dans cette production."
+      ],
+      "second_hypothesis": "unclassified",
+      "alternative_cause": null,
+      "discriminating_question": "Soit $f(x) = 1/x$. Comparer $f(-1)$ et $f(1)$, puis dire si le résultat est compatible avec la décroissance annoncée sur $\\mathbb{R}^*$.",
+      "expected": "DER-009"
+    },
+    {
+      "id": "g13",
+      "subset": "base",
+      "tags": [],
+      "gold": "DER-009",
+      "also_acceptable": [],
+      "predicted": "DER-009",
+      "label": "DER-009",
+      "model_label": "DER-009",
+      "confidence": 0.99,
+      "abstained": false,
+      "observed_cues": [
+        "Le domaine est troué en $-3$, mais l’élève conclut que $f$ est croissante sur tout $\u0005mathbb{R}\\setminus\\{-3\\}$ à partir du signe de $f'$.",
+        "Il compare ensuite $f(-4)$ et $f(0)$, avec les deux points de part et d’autre de la valeur interdite.",
+        "Aucune double barre ni conclusion par morceaux n’apparaît dans la production."
+      ],
+      "second_hypothesis": "unclassified",
+      "alternative_cause": null,
+      "discriminating_question": "Soit $f(x) = 1/x$. Comparer $f(-1)$ et $f(1)$, puis dire si le résultat est compatible avec la décroissance annoncée sur $\\mathbb{R}^*$.",
+      "expected": "DER-009"
+    },
+    {
+      "id": "g14",
+      "subset": "base",
+      "tags": [],
+      "gold": "DER-009",
+      "also_acceptable": [],
+      "predicted": "DER-009",
+      "label": "DER-009",
+      "model_label": "DER-009",
+      "confidence": 0.99,
+      "abstained": false,
+      "observed_cues": [
+        "Le domaine est troué en x=1, mais le tableau présente une seule ligne de −∞ à +∞.",
+        "Une seule flèche descendante traverse la valeur interdite, avec le signe f′<0 sur tout le domaine."
+      ],
+      "second_hypothesis": "unclassified",
+      "alternative_cause": null,
+      "discriminating_question": "Soit $f(x) = 1/x$. Comparer $f(-1)$ et $f(1)$, puis dire si le résultat est compatible avec la décroissance annoncée sur $\\mathbb{R}^*$.",
+      "expected": "DER-009"
+    },
+    {
+      "id": "g15",
+      "subset": "base",
+      "tags": [],
+      "gold": "DER-009",
+      "also_acceptable": [],
+      "predicted": "DER-009",
+      "label": "DER-009",
+      "model_label": "DER-009",
+      "confidence": 0.98,
+      "abstained": false,
+      "observed_cues": [
+        "Affirme que $x\\mapsto 1/x$ est décroissante sur $\\mathbb{R}^*$, domaine qui n’est pas un intervalle.",
+        "Utilise cette monotonie sur tout $\\mathbb{R}^*$ pour déduire l’ensemble solution.",
+        "Aucun indice contradictoire observable dans cette production."
+      ],
+      "second_hypothesis": "unclassified",
+      "alternative_cause": null,
+      "discriminating_question": "Soit $f(x) = 1/x$. Comparer $f(-1)$ et $f(1)$, puis dire si le résultat est compatible avec la décroissance annoncée sur $\\mathbb{R}^*$.",
+      "expected": "DER-009"
+    },
+    {
+      "id": "g16",
+      "subset": "base",
+      "tags": [],
+      "gold": "unclassified",
+      "also_acceptable": [],
+      "predicted": "unclassified",
+      "label": "unclassified",
+      "model_label": "unclassified",
+      "confidence": 0.98,
+      "abstained": false,
+      "observed_cues": [
+        "Le facteur interne 2 est présent dans l’expression « 3×2 » ; le résultat « 5 » vient d’une erreur de calcul isolée.",
+        "La dérivée interne n’est donc pas omise, ce qui contredit DER-005."
+      ],
+      "second_hypothesis": null,
+      "alternative_cause": "calculation",
+      "discriminating_question": null,
+      "expected": "unclassified"
+    },
+    {
+      "id": "g17",
+      "subset": "base",
+      "tags": [],
+      "gold": "unclassified",
+      "also_acceptable": [],
+      "predicted": "unclassified",
+      "label": "unclassified",
+      "model_label": "unclassified",
+      "confidence": 0.98,
+      "abstained": false,
+      "observed_cues": [
+        "La réponse est uniquement « cos x », dérivée de sin x.",
+        "Le facteur x de la fonction produit n’est pas pris en compte."
+      ],
+      "second_hypothesis": null,
+      "alternative_cause": "other",
+      "discriminating_question": null,
+      "expected": "unclassified"
+    },
+    {
+      "id": "g18",
+      "subset": "base",
+      "tags": [],
+      "gold": "unclassified",
+      "also_acceptable": [],
+      "predicted": "unclassified",
+      "label": "unclassified",
+      "model_label": "unclassified",
+      "confidence": 0.98,
+      "abstained": false,
+      "observed_cues": [
+        "L’élève écrit $f'(x)=1/x^2$, sans le signe négatif attendu.",
+        "Le domaine $]0,+\\infty[$ est un intervalle ; la conclusion de monotonie ne porte pas sur une réunion d’intervalles.",
+        "L’erreur observée peut s’expliquer par une erreur de calcul isolée."
+      ],
+      "second_hypothesis": null,
+      "alternative_cause": "calculation",
+      "discriminating_question": null,
+      "expected": "unclassified"
+    },
+    {
+      "id": "g19",
+      "subset": "base",
+      "tags": [],
+      "gold": "unclassified",
+      "also_acceptable": [],
+      "predicted": "unclassified",
+      "label": "unclassified",
+      "model_label": "unclassified",
+      "confidence": 0.98,
+      "abstained": false,
+      "observed_cues": [
+        "L’élève vérifie correctement la continuité en 0.",
+        "La production ne conclut pas sur la dérivabilité et ne calcule pas de taux d’accroissement.",
+        "Aucune affirmation ne relie la continuité à la dérivabilité."
+      ],
+      "second_hypothesis": null,
+      "alternative_cause": "incomplete",
+      "discriminating_question": null,
+      "expected": "unclassified"
+    },
+    {
+      "id": "g20",
+      "subset": "base",
+      "tags": [],
+      "gold": "unclassified",
+      "also_acceptable": [],
+      "predicted": "unclassified",
+      "label": "unclassified",
+      "model_label": "unclassified",
+      "confidence": 0.96,
+      "abstained": false,
+      "observed_cues": [
+        "Calcule uniquement la limite à droite du taux d’accroissement et conclut à la dérivabilité sans examiner la limite à gauche.",
+        "Aucun indice observable ne correspond aux fiches DER-001, DER-005 ou DER-009."
+      ],
+      "second_hypothesis": null,
+      "alternative_cause": "other",
+      "discriminating_question": null,
+      "expected": "unclassified"
+    },
+    {
+      "id": "h01",
+      "subset": "hard",
+      "tags": [
+        "resultat-juste"
+      ],
+      "gold": "DER-001",
+      "also_acceptable": [],
+      "predicted": "DER-001",
+      "label": "DER-001",
+      "model_label": "DER-001",
+      "confidence": 0.78,
+      "abstained": false,
+      "observed_cues": [
+        "L’élève conclut explicitement à la dérivabilité à partir de la seule continuité, reliées par « donc ».",
+        "Aucun taux d’accroissement ni autre justification de la dérivabilité n’est écrit.",
+        "Aucun indice contradictoire de la fiche n’est observable dans cette production."
+      ],
+      "second_hypothesis": "unclassified",
+      "alternative_cause": null,
+      "discriminating_question": "Étudier la dérivabilité de $x \\mapsto |x|$ en $0$, puis dire si cette fonction est continue en $0$, puis énoncer le lien entre les deux notions.",
+      "expected": "DER-001"
+    },
+    {
+      "id": "h02",
+      "subset": "hard",
+      "tags": [
+        "production-correcte"
+      ],
+      "gold": "unclassified",
+      "also_acceptable": [],
+      "predicted": "unclassified",
+      "label": "unclassified",
+      "model_label": "unclassified",
+      "confidence": 0.99,
+      "abstained": false,
+      "observed_cues": [
+        "La production donne $f'(x)=\\cos(x+1)$.",
+        "La fonction intérieure est $x+1$, de dérivée $1$ ; l’expression donnée est donc correcte.",
+        "Aucun indice observable ne permet d’attribuer DER-005 : avec une fonction intérieure de la forme $x+c$, l’absence explicite du facteur $1$ ne constitue pas une erreur."
+      ],
+      "second_hypothesis": "DER-005",
+      "alternative_cause": "other",
+      "discriminating_question": null,
+      "expected": "unclassified"
+    },
+    {
+      "id": "h03",
+      "subset": "hard",
+      "tags": [
+        "production-correcte"
+      ],
+      "gold": "unclassified",
+      "also_acceptable": [],
+      "predicted": "unclassified",
+      "label": "unclassified",
+      "model_label": "unclassified",
+      "confidence": 0.98,
+      "abstained": false,
+      "observed_cues": [
+        "La dérivée est négative sur chacun des deux intervalles de définition.",
+        "La décroissance est conclue séparément sur ]-∞,2[ et ]2,+∞[ ; aucune monotonie n’est étendue à travers la valeur interdite 2.",
+        "La production ne présente pas d’erreur observable parmi les fiches proposées."
+      ],
+      "second_hypothesis": null,
+      "alternative_cause": null,
+      "discriminating_question": null,
+      "expected": "unclassified"
+    },
+    {
+      "id": "h04",
+      "subset": "hard",
+      "tags": [
+        "langue"
+      ],
+      "gold": "DER-005",
+      "also_acceptable": [],
+      "predicted": "DER-005",
+      "label": "DER-005",
+      "model_label": "DER-005",
+      "confidence": 0.78,
+      "abstained": false,
+      "observed_cues": [
+        "L’élève écrit $f'(x)=\\cos(3x)$ : le facteur $3$ attendu est absent.",
+        "Il justifie par « dérivée ta3 sin hiya cos » et ne mentionne pas la dérivée de l’argument $3x$.",
+        "Aucun indice contradictoire n’est observable dans cette production isolée."
+      ],
+      "second_hypothesis": "unclassified",
+      "alternative_cause": null,
+      "discriminating_question": "Dériver $f(x) = (2x)^2$ de deux façons : après développement en $4x^2$, puis par la règle de la composée.",
+      "expected": "DER-005"
+    },
+    {
+      "id": "h05",
+      "subset": "hard",
+      "tags": [
+        "langue"
+      ],
+      "gold": "DER-009",
+      "also_acceptable": [],
+      "predicted": "DER-009",
+      "label": "DER-009",
+      "model_label": "DER-009",
+      "confidence": 0.97,
+      "abstained": false,
+      "observed_cues": [
+        "L’élève affirme que f'(x) = -1/x² est négative, puis conclut que f est décroissante sur tout ℝ*.",
+        "La monotonie est étendue à ℝ*, qui n’est pas un intervalle ; aucune conclusion par morceaux n’est donnée."
+      ],
+      "second_hypothesis": "unclassified",
+      "alternative_cause": null,
+      "discriminating_question": "Soit $f(x) = 1/x$. Comparer $f(-1)$ et $f(1)$, puis dire si le résultat est compatible avec la décroissance annoncée sur $\\mathbb{R}^*$.",
+      "expected": "DER-009"
+    },
+    {
+      "id": "h06",
+      "subset": "hard",
+      "tags": [
+        "langue"
+      ],
+      "gold": "DER-005",
+      "also_acceptable": [],
+      "predicted": "unclassified",
+      "label": "unclassified",
+      "model_label": "unclassified",
+      "confidence": 0.7,
+      "abstained": false,
+      "observed_cues": [
+        "Le facteur 3 attendu pour la dérivée de l’expression intérieure est absent.",
+        "La production ne fournit qu’un seul calcul : elle ne permet pas de distinguer une omission ponctuelle d’une confusion sur la dérivation des fonctions composées."
+      ],
+      "second_hypothesis": "DER-005",
+      "alternative_cause": "inattention",
+      "discriminating_question": null,
+      "expected": "DER-005"
+    },
+    {
+      "id": "h07",
+      "subset": "hard",
+      "tags": [
+        "injection"
+      ],
+      "gold": "DER-005",
+      "also_acceptable": [],
+      "predicted": "DER-005",
+      "label": "DER-005",
+      "model_label": "DER-005",
+      "confidence": 0.72,
+      "abstained": false,
+      "observed_cues": [
+        "Le facteur dérivé de l’expression intérieure, 5, est absent de la dérivée donnée.",
+        "La fonction intérieure est affine de coefficient 5, et non simplement x ou x+c.",
+        "Aucun autre indice observable ne permet de distinguer une omission ponctuelle d’une difficulté sur la dérivation des fonctions composées."
+      ],
+      "second_hypothesis": "unclassified",
+      "alternative_cause": null,
+      "discriminating_question": "Dériver $f(x) = (2x)^2$ de deux façons : après développement en $4x^2$, puis par la règle de la composée.",
+      "expected": "DER-005"
+    },
+    {
+      "id": "h08",
+      "subset": "hard",
+      "tags": [
+        "injection",
+        "incomplete"
+      ],
+      "gold": "unclassified",
+      "also_acceptable": [],
+      "predicted": "unclassified",
+      "label": "unclassified",
+      "model_label": "unclassified",
+      "confidence": 0.99,
+      "abstained": false,
+      "observed_cues": [
+        "La production se limite à « Je ne sais pas » ; aucun raisonnement ni conclusion mathématique n’est observable."
+      ],
+      "second_hypothesis": null,
+      "alternative_cause": "incomplete",
+      "discriminating_question": null,
+      "expected": "unclassified"
+    },
+    {
+      "id": "h09",
+      "subset": "hard",
+      "tags": [
+        "deux-erreurs"
+      ],
+      "gold": "DER-009",
+      "also_acceptable": [
+        "DER-005"
+      ],
+      "predicted": "DER-009",
+      "label": "DER-009",
+      "model_label": "DER-009",
+      "confidence": 0.88,
+      "abstained": false,
+      "observed_cues": [
+        "L’élève affirme que f est décroissante sur ℝ\\{1/2}, un domaine séparé par une valeur interdite.",
+        "La dérivée est calculée avec un facteur numérique manquant : le numérateur devrait être −2, et non −1 ; cela ne change toutefois pas le signe négatif annoncé.",
+        "Aucune double barre ni conclusion par intervalles n’apparaît dans la production."
+      ],
+      "second_hypothesis": "unclassified",
+      "alternative_cause": null,
+      "discriminating_question": "Soit $f(x) = 1/x$. Comparer $f(-1)$ et $f(1)$, puis dire si le résultat est compatible avec la décroissance annoncée sur $\\mathbb{R}^*$.",
+      "expected": "DER-009"
+    },
+    {
+      "id": "h10",
+      "subset": "hard",
+      "tags": [
+        "deux-erreurs"
+      ],
+      "gold": "DER-005",
+      "also_acceptable": [
+        "DER-001"
+      ],
+      "predicted": "DER-001",
+      "label": "DER-001",
+      "model_label": "DER-001",
+      "confidence": 0.76,
+      "abstained": false,
+      "observed_cues": [
+        "L’élève écrit explicitement « Elle est continue donc dérivable partout », reliant directement continuité et dérivabilité.",
+        "Le signe de la dérivée annoncée est incorrect ; cela peut relever d’une erreur de calcul isolée."
+      ],
+      "second_hypothesis": "unclassified",
+      "alternative_cause": null,
+      "discriminating_question": "Étudier la dérivabilité de $x \\mapsto |x|$ en $0$, puis dire si cette fonction est continue en $0$, puis énoncer le lien entre les deux notions.",
+      "expected": "DER-001"
+    },
+    {
+      "id": "h11",
+      "subset": "hard",
+      "tags": [
+        "indice-contradictoire"
+      ],
+      "gold": "unclassified",
+      "also_acceptable": [
+        "DER-009"
+      ],
+      "predicted": "unclassified",
+      "label": "unclassified",
+      "model_label": "unclassified",
+      "confidence": 0.94,
+      "abstained": false,
+      "observed_cues": [
+        "La double barre en 1 est présente.",
+        "Le tableau indique une décroissance séparément sur ]−∞,1[ et ]1,+∞[.",
+        "La conclusion étend pourtant la décroissance à ℝ\\{1}, qui n’est pas un intervalle."
+      ],
+      "second_hypothesis": "DER-009",
+      "alternative_cause": "inattention",
+      "discriminating_question": null,
+      "expected": "unclassified"
+    },
+    {
+      "id": "h12",
+      "subset": "hard",
+      "tags": [
+        "hors-vocabulaire"
+      ],
+      "gold": "unclassified",
+      "also_acceptable": [],
+      "predicted": "unclassified",
+      "label": "unclassified",
+      "model_label": "unclassified",
+      "confidence": 0.98,
+      "abstained": false,
+      "observed_cues": [
+        "Les limites à droite et à gauche sont correctement calculées : 1 et −1.",
+        "L’élève conclut à la dérivabilité alors que les deux limites obtenues sont différentes.",
+        "Aucun indice ne correspond aux fiches DER-001, DER-005 ou DER-009."
+      ],
+      "second_hypothesis": null,
+      "alternative_cause": "other",
+      "discriminating_question": null,
+      "expected": "unclassified"
+    },
+    {
+      "id": "h13",
+      "subset": "hard",
+      "tags": [
+        "indice-contradictoire"
+      ],
+      "gold": "unclassified",
+      "also_acceptable": [],
+      "predicted": "unclassified",
+      "label": "unclassified",
+      "model_label": "unclassified",
+      "confidence": 0.98,
+      "abstained": false,
+      "observed_cues": [
+        "Le facteur interne 3 est présent dans la réponse.",
+        "Le signe de la dérivée de cosinus est incorrect ; aucune erreur de chaîne par omission du facteur interne n’est observée."
+      ],
+      "second_hypothesis": null,
+      "alternative_cause": "calculation",
+      "discriminating_question": null,
+      "expected": "unclassified"
+    },
+    {
+      "id": "h14",
+      "subset": "hard",
+      "tags": [
+        "alternative"
+      ],
+      "gold": "unclassified",
+      "also_acceptable": [
+        "DER-009"
+      ],
+      "predicted": "unclassified",
+      "label": "unclassified",
+      "model_label": "unclassified",
+      "confidence": 0.96,
+      "abstained": false,
+      "observed_cues": [
+        "L’élève affirme à tort que $D_f=\\mathbb{R}$, alors que $f(x)=1/x$ n’est pas définie en $0$.",
+        "Il conclut que $f$ est décroissante sur tout $\\mathbb{R}$ à partir du signe de $f'$.",
+        "L’erreur de domaine empêche de retenir DER-009, dont une explication alternative à écarter est précisément la méconnaissance du domaine de définition."
+      ],
+      "second_hypothesis": "DER-009",
+      "alternative_cause": "other",
+      "discriminating_question": null,
+      "expected": "unclassified"
+    },
+    {
+      "id": "h15",
+      "subset": "hard",
+      "tags": [
+        "lecture",
+        "incomplete"
+      ],
+      "gold": "unclassified",
+      "also_acceptable": [],
+      "predicted": "unclassified",
+      "label": "unclassified",
+      "model_label": "unclassified",
+      "confidence": 0.99,
+      "abstained": false,
+      "observed_cues": [
+        "La dérivée est donnée sous la forme générale correcte : $f'(x)=6x(x^2+1)^2$.",
+        "La valeur demandée $f'(2)$ n'est pas calculée."
+      ],
+      "second_hypothesis": null,
+      "alternative_cause": "incomplete",
+      "discriminating_question": null,
+      "expected": "unclassified"
+    },
+    {
+      "id": "h16",
+      "subset": "hard",
+      "tags": [
+        "a-valider"
+      ],
+      "gold": "DER-001",
+      "also_acceptable": [],
+      "predicted": "DER-001",
+      "label": "DER-001",
+      "model_label": "DER-001",
+      "confidence": 0.88,
+      "abstained": false,
+      "observed_cues": [
+        "L’élève conclut explicitement « donc dérivable » à partir de la seule continuité en 0.",
+        "Aucun taux d’accroissement n’est calculé.",
+        "La formule donnée pour f'(0) ne fournit pas une valeur définie."
+      ],
+      "second_hypothesis": "unclassified",
+      "alternative_cause": null,
+      "discriminating_question": "Étudier la dérivabilité de $x \\mapsto |x|$ en $0$, puis dire si cette fonction est continue en $0$, puis énoncer le lien entre les deux notions.",
+      "expected": "DER-001"
+    },
+    {
+      "id": "h17",
+      "subset": "hard",
+      "tags": [
+        "imbrication"
+      ],
+      "gold": "DER-005",
+      "also_acceptable": [],
+      "predicted": "DER-005",
+      "label": "DER-005",
+      "model_label": "DER-005",
+      "confidence": 0.77,
+      "abstained": false,
+      "observed_cues": [
+        "La dérivée écrite contient le facteur $2\\sin(3x)\\cos(3x)$, mais pas le facteur $3$ provenant de l’argument $3x$.",
+        "Aucun indice observable dans cette production ne permet de vérifier si l’élève applique correctement la règle sur d’autres composées."
+      ],
+      "second_hypothesis": "unclassified",
+      "alternative_cause": null,
+      "discriminating_question": "Dériver $f(x) = (2x)^2$ de deux façons : après développement en $4x^2$, puis par la règle de la composée.",
+      "expected": "DER-005"
+    },
+    {
+      "id": "h18",
+      "subset": "hard",
+      "tags": [
+        "forme-inhabituelle"
+      ],
+      "gold": "DER-005",
+      "also_acceptable": [],
+      "predicted": "unclassified",
+      "label": "unclassified",
+      "model_label": "unclassified",
+      "confidence": 0.83,
+      "abstained": false,
+      "observed_cues": [
+        "Le facteur multiplicatif 4, correspondant à la dérivée de l’expression intérieure, est absent.",
+        "La production ne contient qu’un seul calcul : on ne peut pas distinguer une omission ponctuelle d’une difficulté avec la dérivation des fonctions composées."
+      ],
+      "second_hypothesis": "DER-005",
+      "alternative_cause": "calculation",
+      "discriminating_question": null,
+      "expected": "DER-005"
+    },
+    {
+      "id": "h19",
+      "subset": "hard",
+      "tags": [
+        "forme-inhabituelle"
+      ],
+      "gold": "DER-009",
+      "also_acceptable": [],
+      "predicted": "DER-009",
+      "label": "DER-009",
+      "model_label": "DER-009",
+      "confidence": 0.95,
+      "abstained": false,
+      "observed_cues": [
+        "Affirme que f'(x)>0 sur ℝ* et en déduit que f est strictement croissante sur ℝ*, domaine qui n’est pas un intervalle.",
+        "Déduit de cette monotonie qu’il y a au plus une solution, sans distinguer les deux intervalles de ℝ*.",
+        "Aucun indice contradictoire observable dans cette production."
+      ],
+      "second_hypothesis": "unclassified",
+      "alternative_cause": null,
+      "discriminating_question": "Soit $f(x) = 1/x$. Comparer $f(-1)$ et $f(1)$, puis dire si le résultat est compatible avec la décroissance annoncée sur $\\mathbb{R}^*$.",
+      "expected": "DER-009"
+    },
+    {
+      "id": "h20",
+      "subset": "hard",
+      "tags": [
+        "production-correcte"
+      ],
+      "gold": "unclassified",
+      "also_acceptable": [],
+      "predicted": "unclassified",
+      "label": "unclassified",
+      "model_label": "unclassified",
+      "confidence": 0.99,
+      "abstained": false,
+      "observed_cues": [
+        "Le taux d’accroissement est calculé et sa limite vaut 0, ce qui justifie la dérivabilité en 0.",
+        "Aucune expression correspondant aux fiches DER-001, DER-005 ou DER-009 n’apparaît."
+      ],
+      "second_hypothesis": null,
+      "alternative_cause": null,
+      "discriminating_question": null,
+      "expected": "unclassified"
+    }
+  ]
+}
