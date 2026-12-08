@@ -18,3 +18,12 @@ def database_url_from_env() -> str:
     if not url:
         raise SystemExit("DATABASE_URL est requis.")
     return url
+
+
+def setting_from_env(name: str) -> str:
+    """Un réglage de `Settings`, sans exiger toute la configuration de l'API
+    (OIDC…) : valeur d'environnement, sinon la valeur par défaut."""
+    from eduvance.config import Settings  # import local : cli reste léger
+
+    default = Settings.model_fields[name].default
+    return os.environ.get(name.upper(), str(default))
