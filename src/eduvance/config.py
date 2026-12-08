@@ -68,6 +68,37 @@ class Settings(BaseSettings):
     rag_rerank_max_output_tokens: int = 2000
     rag_rerank_timeout_seconds: float = 30.0
 
+    # --- Coût par séance (itération 6, AC-12, cahier §11) ---
+    # Cible et plafond dur, en euros. Au-delà du plafond, la séance se termine
+    # proprement avec une synthèse.
+    session_target_cost_eur: float = 0.112
+    session_hard_cap_eur: float = 0.15
+    # Tarifs en dollars par million de tokens [entrée, sortie]. Relevés dans
+    # Langfuse le 8/12/2026 : à revérifier à chaque changement de modèle. Un
+    # modèle utilisé sans tarif empêche le démarrage (coût non bornable).
+    model_prices_usd: dict[str, list[float]] = {
+        "gpt-6-luna": [0.10, 0.50],
+        "text-embedding-3-small": [0.02, 0.0],
+    }
+    # Hypothèse de change, à réviser (le budget du cahier est en euros).
+    eur_per_usd: float = 0.86
+    # AC-13 : latence de la première réponse utile, au 90e centile.
+    first_reply_p90_ms: int = 4000
+    # AC-4 : faux positifs du Diagnostic, par fiche (cahier §15).
+    ac4_max_false_positive_rate: float = 0.15
+    # AC-5 : taux d'abstention attendu, bornes incluses.
+    ac5_min_unclassified_rate: float = 0.10
+    ac5_max_unclassified_rate: float = 0.40
+    # En dessous de cet effectif, un taux n'est pas jugé (« insufficient_data »).
+    acceptance_min_sample: int = 10
+
+    # --- Observabilité Langfuse (itération 6) ---
+    # Sans les deux clés, le traçage est désactivé et rien ne part.
+    langfuse_public_key: str | None = None
+    langfuse_secret_key: str | None = None
+    langfuse_base_url: str = "https://cloud.langfuse.com"
+    langfuse_environment: str = "development"
+
     pool_min_size: int = 2
     pool_max_size: int = 10
     pool_timeout_seconds: int = 30

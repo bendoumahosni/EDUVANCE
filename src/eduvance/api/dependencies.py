@@ -9,6 +9,10 @@ from eduvance.agents.diagnostic.graph import DiagnosticAgent
 from eduvance.agents.session.graph import SessionGraph
 from eduvance.config import get_settings
 from eduvance.db.pool import DictPool
+from eduvance.services.acceptance_metrics import (
+    AcceptanceMetrics,
+    AcceptanceThresholds,
+)
 from eduvance.services.diagnostic_service import DiagnosticService
 from eduvance.services.knowledge_engine import KnowledgeEngine
 from eduvance.services.session_service import SessionService
@@ -69,3 +73,22 @@ def get_session_service(
 
 
 SessionServiceDep = Annotated[SessionService, Depends(get_session_service)]
+
+
+def get_acceptance_metrics(pool: PoolDep) -> AcceptanceMetrics:
+    settings = get_settings()
+    return AcceptanceMetrics(
+        pool,
+        AcceptanceThresholds(
+            max_false_positive_rate=settings.ac4_max_false_positive_rate,
+            min_unclassified_rate=settings.ac5_min_unclassified_rate,
+            max_unclassified_rate=settings.ac5_max_unclassified_rate,
+            target_cost_eur=settings.session_target_cost_eur,
+            hard_cap_eur=settings.session_hard_cap_eur,
+            first_reply_p90_ms=settings.first_reply_p90_ms,
+            min_sample=settings.acceptance_min_sample,
+        ),
+    )
+
+
+AcceptanceMetricsDep = Annotated[AcceptanceMetrics, Depends(get_acceptance_metrics)]

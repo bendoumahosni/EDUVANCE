@@ -24,6 +24,8 @@ dependencies = [
     "sympy",
     # Backend ANTLR du parseur LaTeX de SymPy : version imposée par SymPy.
     "antlr4-python3-runtime==4.11.*",
+    # Traçage (itération 6) ; inactif sans clés.
+    "langfuse>=5.3,<6",
 ]
 
 [project.optional-dependencies]

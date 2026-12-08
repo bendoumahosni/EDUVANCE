@@ -13,11 +13,13 @@ import pytest
 from fastapi import FastAPI
 from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 
-from eduvance.agents.session.graph import SessionGraph
+from eduvance.agents.session.graph import REPLY_SESSION_END, SessionGraph
 from eduvance.api.dependencies import get_session_graph
 from eduvance.catalogue.loader import load_fiches
 from eduvance.db.pool import DictPool
+from eduvance.observability.budget import BudgetPolicy, ModelPrice, PriceTable
 from tests.factories import (
+    MeteredClassifier,
     ScriptedClassifier,
     build_session_graph,
     extracted,
@@ -267,3 +269,108 @@ async def test_own_answer_mode_still_requires_a_statement(
     await _install(app, pool, ScriptedClassifier(session_script(label=CODE)))
     resp = await client.post("/sessions", json=_start_body(uuid.uuid4(), statement=""))
     assert resp.status_code == 422
+
+
+# --- Coût par séance et plafond dur (AC-12, AC-13) ---------------------------
+
+PRICES = PriceTable({"fake-model": ModelPrice(1.0, 10.0)}, eur_per_usd=1.0)
+CALL_EUR = (1000 * 1.0 + 200 * 10.0) / 1_000_000  # tokens fixes du double
+
+
+async def _install_metered(
+    app: FastAPI, pool: DictPool, classifier: MeteredClassifier
+) -> None:
+    saver = AsyncPostgresSaver(pool)  # type: ignore[arg-type]
+    await saver.setup()
+    graph = build_session_graph(
+        classifier, saver, budget=BudgetPolicy(PRICES, hard_cap_eur=0.15)
+    )
+    app.dependency_overrides[get_session_graph] = lambda: graph
+
+
+async def _usage(pool: DictPool, session_id: str) -> dict[str, Any]:
+    async with pool.connection() as conn:
+        cursor = await conn.execute(
+            "SELECT cost_eur, model_calls, input_tokens, output_tokens,"
+            " first_reply_ms, budget_exhausted, status FROM sessions WHERE id = %s",
+            (session_id,),
+        )
+        row = await cursor.fetchone()
+    assert row is not None
+    return dict(row)
+
+
+async def test_session_cost_and_first_reply_are_persisted_and_cumulated(
+    app: FastAPI,
+    client: httpx.AsyncClient,
+    as_principal: AsPrincipal,
+    pool: DictPool,
+    catalogue: None,
+) -> None:
+    classifier = MeteredClassifier(session_script(label=CODE))
+    await _install_metered(app, pool, classifier)
+    student = uuid.uuid4()
+    as_principal(str(student))
+    body = _start_body(student)
+
+    first = await client.post("/sessions", json=body)
+    assert first.status_code == 201, first.text
+    after_start = await _usage(pool, body["session_id"])
+    calls = len(classifier.calls)
+    assert after_start["model_calls"] == calls > 0
+    assert float(after_start["cost_eur"]) == pytest.approx(calls * CALL_EUR)
+    assert after_start["first_reply_ms"] is not None
+    assert not after_start["budget_exhausted"]
+
+    second = await client.post(
+        f"/sessions/{body['session_id']}/answer", json={"answer": "2x"}
+    )
+    assert second.status_code == 200, second.text
+    assert "cost" not in second.text and "€" not in second.text
+    after_answer = await _usage(pool, body["session_id"])
+    total = len(classifier.calls)
+    assert total > calls
+    assert after_answer["model_calls"] == total
+    assert after_answer["input_tokens"] == total * 1000
+    assert float(after_answer["cost_eur"]) == pytest.approx(total * CALL_EUR)
+    # La première réponse utile ne se mesure qu'une fois.
+    assert after_answer["first_reply_ms"] == after_start["first_reply_ms"]
+
+
+async def test_session_over_the_cap_closes_with_a_synthesis(
+    app: FastAPI,
+    client: httpx.AsyncClient,
+    as_principal: AsPrincipal,
+    pool: DictPool,
+    catalogue: None,
+) -> None:
+    classifier = MeteredClassifier(session_script(label=CODE))
+    await _install_metered(app, pool, classifier)
+    student = uuid.uuid4()
+    as_principal(str(student))
+    body = _start_body(student)
+    assert (await client.post("/sessions", json=body)).status_code == 201
+    # Les tours précédents ont presque tout consommé.
+    async with pool.connection() as conn:
+        await conn.execute(
+            "UPDATE sessions SET cost_eur = 0.145 WHERE id = %s",
+            (body["session_id"],),
+        )
+    calls_before = len(classifier.calls)
+
+    reply = await client.post(
+        f"/sessions/{body['session_id']}/answer", json={"answer": "2x"}
+    )
+    assert reply.status_code == 200, reply.text
+    out = reply.json()
+    assert out["status"] == "closed"
+    assert out["message"].startswith(REPLY_SESSION_END)
+    assert len(classifier.calls) == calls_before
+    usage = await _usage(pool, body["session_id"])
+    assert usage["budget_exhausted"] and usage["status"] == "closed"
+    assert float(usage["cost_eur"]) <= 0.15
+
+    again = await client.post(
+        f"/sessions/{body['session_id']}/answer", json={"answer": "2x"}
+    )
+    assert again.status_code == 409

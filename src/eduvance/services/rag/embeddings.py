@@ -10,6 +10,8 @@ from typing import Protocol
 from langchain_openai import OpenAIEmbeddings
 from pydantic import SecretStr
 
+from eduvance.observability.tracing import Tracer
+
 # Dimension fixée par la migration 0005 (colonne vector(1536)).
 EMBEDDING_DIMENSIONS = 1536
 
@@ -36,8 +38,16 @@ def check_vectors(texts: Sequence[str], vectors: list[list[float]]) -> None:
 class OpenAIEmbedder:
     """Embeddings OpenAI ; durée et nouvelles tentatives bornées (invariant 12)."""
 
-    def __init__(self, *, model: str, api_key: str, timeout_seconds: float) -> None:
+    def __init__(
+        self,
+        *,
+        model: str,
+        api_key: str,
+        timeout_seconds: float,
+        tracer: Tracer | None = None,
+    ) -> None:
         self.model = model
+        self._tracer = tracer or Tracer()
         self._client = OpenAIEmbeddings(
             model=model,
             api_key=SecretStr(api_key),
@@ -47,6 +57,14 @@ class OpenAIEmbedder:
         )
 
     async def embed(self, texts: Sequence[str]) -> list[list[float]]:
-        vectors = await self._client.aembed_documents(list(texts))
-        check_vectors(texts, vectors)
+        # Une question seule est tracée en clair ; un lot d'ingestion, en volume.
+        traced = list(texts) if len(texts) == 1 else {"count": len(texts)}
+        with self._tracer.observe(
+            "embedding", as_type="embedding", input=traced, model=self.model
+        ) as observation:
+            vectors = await self._client.aembed_documents(list(texts))
+            check_vectors(texts, vectors)
+            observation.update(
+                output={"vectors": len(vectors), "dimensions": EMBEDDING_DIMENSIONS}
+            )
         return vectors

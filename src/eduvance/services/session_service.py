@@ -71,9 +71,16 @@ class SessionService:
             mode=request.mode,
             status="awaiting_answer" if turn.awaiting_answer else "closed",
         )
-        async with self._pool.connection() as conn:
-            if not await SessionRepository(conn).create(record):
+        async with self._pool.connection() as conn, conn.transaction():
+            sessions = SessionRepository(conn)
+            if not await sessions.create(record):
                 raise SessionConflictError(str(request.session_id))
+            await sessions.add_usage(
+                request.session_id,
+                turn.usage,
+                first_reply_ms=turn.latency_ms,
+                budget_exhausted=turn.budget_exhausted,
+            )
         await self._journal(record, turn.planned_events)
         return turn
 
@@ -96,7 +103,12 @@ class SessionService:
             if record.status != "awaiting_answer":
                 raise SessionConflictError("Séance close.")
 
-            turn = await self._graph.answer(str(session_id), answer)
+            turn = await self._graph.answer(
+                str(session_id), answer, spent_eur=record.cost_eur
+            )
+            await sessions.add_usage(
+                session_id, turn.usage, budget_exhausted=turn.budget_exhausted
+            )
             await sessions.set_status(
                 session_id, "awaiting_answer" if turn.awaiting_answer else "closed"
             )

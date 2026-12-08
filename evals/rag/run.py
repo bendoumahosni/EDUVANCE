@@ -21,8 +21,9 @@ from typing import Any
 from psycopg.rows import dict_row
 from psycopg_pool import AsyncConnectionPool
 
+from eduvance import __version__
 from eduvance.agents.diagnostic.openai_classifier import OpenAIClassifier
-from eduvance.cli import database_url_from_env, run_async
+from eduvance.cli import database_url_from_env, run_async, setting_from_env
 from eduvance.config import Settings
 from eduvance.db.pool import DictConnection, DictPool
 from eduvance.db.repositories.course_chunks import CourseChunkRepository
@@ -33,6 +34,7 @@ from eduvance.evaluation.retrieval_metrics import (
     score,
     score_by_style,
 )
+from eduvance.observability.tracing import build_tracer
 from eduvance.services.rag.chunking import read_corpus
 from eduvance.services.rag.embeddings import OpenAIEmbedder
 from eduvance.services.rag.reranker import RERANK_PROMPT_VERSION, LLMReranker
@@ -131,7 +133,16 @@ async def evaluate(
         raise SystemExit("OPENAI_API_KEY est requis.")
     settings = _settings()
     chapter = str(settings["rag_chapter"])
+    # Traçage Langfuse si les clés sont présentes, étiqueté « eval ».
+    tracer = build_tracer(
+        public_key=os.environ.get("LANGFUSE_PUBLIC_KEY"),
+        secret_key=os.environ.get("LANGFUSE_SECRET_KEY"),
+        base_url=setting_from_env("langfuse_base_url"),
+        environment=setting_from_env("langfuse_environment"),
+        release=__version__,
+    )
     embedder = OpenAIEmbedder(
+        tracer=tracer,
         model=str(settings["rag_embedding_model"]),
         api_key=api_key,
         timeout_seconds=float(settings["rag_embedding_timeout_seconds"]),
@@ -142,6 +153,7 @@ async def evaluate(
             api_key=api_key,
             max_output_tokens=int(settings["rag_rerank_max_output_tokens"]),
             timeout_seconds=float(settings["rag_rerank_timeout_seconds"]),
+            callbacks=tracer.langchain_callbacks(),
         )
     )
     limits = RetrieverLimits(
@@ -163,13 +175,18 @@ async def evaluate(
     async with pool:
         chunks = await _check_index(pool, chapter, embedder.model)
         retriever = await CourseRetriever.load(
-            pool, embedder, chapter, limits, reranker
+            pool, embedder, chapter, limits, reranker, tracer
         )
         semaphore = asyncio.Semaphore(concurrency)
 
         async def one(q: dict[str, Any], mode: SearchMode) -> QuestionResult:
             async with semaphore:
-                passages = await retriever.search(q["question"], k=DEPTH, mode=mode)
+                with tracer.trace(
+                    "rag.eval",
+                    tags=["eval", mode],
+                    metadata={"question": q["id"], "style": q["style"]},
+                ):
+                    passages = await retriever.search(q["question"], k=DEPTH, mode=mode)
             return QuestionResult(
                 question_id=q["id"],
                 style=q["style"],
@@ -177,10 +194,13 @@ async def evaluate(
                 ranked=tuple(dedupe_sections([p.citation.ref for p in passages])),
             )
 
-        results: dict[str, list[QuestionResult]] = {
-            mode: list(await asyncio.gather(*(one(q, mode) for q in questions)))
-            for mode in modes
-        }
+        try:
+            results: dict[str, list[QuestionResult]] = {
+                mode: list(await asyncio.gather(*(one(q, mode) for q in questions)))
+                for mode in modes
+            }
+        finally:
+            tracer.shutdown()
     meta = {
         "started_at": started.strftime("%Y-%m-%d %H:%M UTC"),
         "chapter": chapter,
