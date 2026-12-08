@@ -55,6 +55,19 @@ class Settings(BaseSettings):
     # Chaque calcul SymPy est borné : au-delà, l'assertion est non vérifiable.
     symbolic_timeout_seconds: float = 5.0
 
+    # --- RAG sur le corpus de cours (itération 5) ---
+    # Seul usage du RAG : le cours (invariant 11). 1536 dimensions, fixées par
+    # la migration 0005.
+    rag_chapter: str = "derivabilite"
+    rag_embedding_model: str = "text-embedding-3-small"
+    rag_embedding_timeout_seconds: float = 20.0
+    rag_max_query_chars: int = 500
+    rag_candidates: int = 20
+    rag_rerank_model: str = "gpt-6-luna"
+    rag_rerank_candidates: int = 10
+    rag_rerank_max_output_tokens: int = 2000
+    rag_rerank_timeout_seconds: float = 30.0
+
     pool_min_size: int = 2
     pool_max_size: int = 10
     pool_timeout_seconds: int = 30

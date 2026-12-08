@@ -1,0 +1,30 @@
+{"id": "q01", "style": "lexical", "question": "C'est quoi le nombre dérivé d'une fonction en un point ?", "relevant": ["cours#nombre-derive"]}
+{"id": "q02", "style": "paraphrase", "question": "Comment on trouve la pente de la droite qui touche la courbe en un point ?", "relevant": ["cours#tangente", "methodes#methode-tangente"]}
+{"id": "q03", "style": "lexical", "question": "Quelle est l'équation de la tangente en a ?", "relevant": ["cours#tangente", "methodes#methode-tangente"]}
+{"id": "q04", "style": "paraphrase", "question": "Est-ce qu'une fonction continue est forcément dérivable ?", "relevant": ["cours#derivabilite-continuite"]}
+{"id": "q05", "style": "formula", "question": "Dérivée de $\\frac{u}{v}$ ?", "relevant": ["cours#operations-quotient"]}
+{"id": "q06", "style": "paraphrase", "question": "Je dois dériver sin(5x), je mets juste cos(5x) ?", "relevant": ["cours#composee", "cours#composee-usuelles"]}
+{"id": "q07", "style": "lexical", "question": "Comment étudier la dérivabilité de |x-2| en 2 ?", "relevant": ["methodes#methode-valeur-absolue", "cours#derivabilite-laterale", "cours#demi-tangentes"]}
+{"id": "q08", "style": "paraphrase", "question": "La courbe fait un coin pointu en un point, ça veut dire quoi pour la dérivée ?", "relevant": ["cours#demi-tangentes"]}
+{"id": "q09", "style": "formula", "question": "$\\sqrt{x}$ est dérivable en 0 ?", "relevant": ["cours#tangente-verticale", "cours#derivees-usuelles", "methodes#methode-racine"]}
+{"id": "q10", "style": "paraphrase", "question": "Si la dérivée vaut zéro en un point, est-ce qu'il y a toujours un maximum ou un minimum ?", "relevant": ["cours#extremums"]}
+{"id": "q11", "style": "lexical", "question": "Comment dresser un tableau de variation ?", "relevant": ["methodes#methode-tableau-variation"]}
+{"id": "q12", "style": "paraphrase", "question": "Comment savoir si une fonction monte ou descend sur un intervalle ?", "relevant": ["cours#sens-variation", "methodes#methode-signe-derivee"]}
+{"id": "q13", "style": "formula", "question": "dérivée de $(x^2+1)^4$", "relevant": ["cours#composee-usuelles", "cours#composee"]}
+{"id": "q14", "style": "lexical", "question": "Qu'est-ce qu'un point d'inflexion ?", "relevant": ["cours#point-inflexion"]}
+{"id": "q15", "style": "paraphrase", "question": "À quel endroit la courbe passe d'un côté à l'autre de la droite qui la touche ?", "relevant": ["cours#point-inflexion", "methodes#methode-position-tangente"]}
+{"id": "q16", "style": "lexical", "question": "Quelle est la dérivée de tan x ?", "relevant": ["cours#derivees-usuelles"]}
+{"id": "q17", "style": "paraphrase", "question": "La dérivée de x fois sin x c'est cos x ?", "relevant": ["cours#operations-somme-produit"]}
+{"id": "q18", "style": "lexical", "question": "Comment montrer qu'une fonction définie par morceaux est dérivable au point de raccord ?", "relevant": ["methodes#methode-morceaux", "cours#derivabilite-laterale"]}
+{"id": "q19", "style": "paraphrase", "question": "Comment estimer racine de 9,02 sans calculatrice ?", "relevant": ["cours#approximation-affine"]}
+{"id": "q20", "style": "formula", "question": "$\\lim_{x\\to 0}\\frac{\\sin x}{x}$ avec le nombre dérivé", "relevant": ["methodes#methode-limite-nombre-derive"]}
+{"id": "q21", "style": "paraphrase", "question": "Comment prouver que x est toujours plus grand que sin x pour x positif ?", "relevant": ["methodes#methode-inegalite"]}
+{"id": "q22", "style": "lexical", "question": "Inégalité des accroissements finis : énoncé", "relevant": ["cours#accroissements-finis"]}
+{"id": "q23", "style": "paraphrase", "question": "Majorer l'écart entre sin a et sin b", "relevant": ["cours#accroissements-finis"]}
+{"id": "q24", "style": "paraphrase", "question": "Trouver les points où la courbe a une tangente horizontale", "relevant": ["methodes#methode-tangente-parallele", "cours#tangente"]}
+{"id": "q25", "style": "paraphrase", "question": "Quelle différence entre f'(a) et f' ?", "relevant": ["cours#fonction-derivee"]}
+{"id": "q26", "style": "lexical", "question": "Comment savoir si la courbe est au-dessus ou en dessous de sa tangente ?", "relevant": ["methodes#methode-position-tangente"]}
+{"id": "q27", "style": "formula", "question": "dérivée seconde de $\\cos x$", "relevant": ["cours#derivees-successives"]}
+{"id": "q28", "style": "paraphrase", "question": "1/x a une dérivée négative, pourquoi elle n'est pas décroissante partout ?", "relevant": ["cours#sens-variation"]}
+{"id": "q29", "style": "paraphrase", "question": "Comment vérifier que je ne me suis pas trompé en dérivant ?", "relevant": ["methodes#methode-calcul-derivee"]}
+{"id": "q30", "style": "lexical", "question": "Signe d'un trinôme pour étudier la dérivée", "relevant": ["methodes#methode-signe-derivee"]}

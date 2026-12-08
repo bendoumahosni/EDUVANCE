@@ -1,0 +1,1927 @@
+{
+  "meta": {
+    "started_at": "2026-12-08 13:52 UTC",
+    "chapter": "derivabilite",
+    "chunks": 31,
+    "embedding_model": "text-embedding-3-small",
+    "rerank_model": "gpt-6-luna",
+    "rerank_prompt": "rag-rerank-v1",
+    "questions": 30,
+    "seconds": 27.41932079999242
+  },
+  "results": {
+    "vector": [
+      {
+        "id": "q01",
+        "ranked": [
+          "cours#nombre-derive",
+          "cours#point-inflexion",
+          "methodes#methode-definition",
+          "cours#demi-tangentes",
+          "cours#fonction-derivee",
+          "methodes#methode-limite-nombre-derive",
+          "cours#tangente",
+          "methodes#methode-valeur-absolue",
+          "cours#sens-variation",
+          "cours#derivees-successives"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q02",
+        "ranked": [
+          "methodes#methode-tangente-parallele",
+          "methodes#methode-position-tangente",
+          "cours#tangente",
+          "cours#point-inflexion",
+          "cours#tangente-verticale",
+          "cours#demi-tangentes",
+          "methodes#methode-tangente",
+          "cours#approximation-affine",
+          "cours#taux-accroissement",
+          "methodes#methode-racine"
+        ],
+        "recall@5": 0.5
+      },
+      {
+        "id": "q03",
+        "ranked": [
+          "methodes#methode-tangente",
+          "cours#tangente",
+          "cours#tangente-verticale",
+          "methodes#methode-position-tangente",
+          "cours#demi-tangentes",
+          "methodes#methode-tangente-parallele",
+          "cours#point-inflexion",
+          "cours#approximation-affine",
+          "cours#taux-accroissement",
+          "methodes#methode-racine"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q04",
+        "ranked": [
+          "cours#derivabilite-continuite",
+          "cours#demi-tangentes",
+          "cours#nombre-derive",
+          "cours#derivabilite-laterale",
+          "cours#fonction-derivee",
+          "methodes#methode-morceaux",
+          "cours#sens-variation",
+          "cours#composee",
+          "methodes#methode-limite-nombre-derive",
+          "methodes#methode-tableau-variation"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q05",
+        "ranked": [
+          "cours#operations-quotient",
+          "methodes#methode-calcul-derivee",
+          "cours#operations-somme-produit",
+          "methodes#methode-valeur-absolue",
+          "cours#composee-usuelles",
+          "methodes#methode-racine",
+          "cours#composee",
+          "cours#nombre-derive",
+          "methodes#methode-limite-nombre-derive",
+          "cours#fonction-derivee"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q06",
+        "ranked": [
+          "cours#composee-usuelles",
+          "methodes#methode-calcul-derivee",
+          "cours#derivees-usuelles",
+          "methodes#methode-signe-derivee",
+          "methodes#methode-tangente",
+          "cours#composee",
+          "cours#derivees-successives",
+          "cours#operations-somme-produit",
+          "methodes#methode-racine",
+          "methodes#methode-tableau-variation"
+        ],
+        "recall@5": 0.5
+      },
+      {
+        "id": "q07",
+        "ranked": [
+          "methodes#methode-valeur-absolue",
+          "methodes#methode-definition",
+          "cours#derivees-usuelles",
+          "methodes#methode-tableau-variation",
+          "methodes#methode-tangente",
+          "cours#nombre-derive",
+          "cours#composee-usuelles",
+          "methodes#methode-signe-derivee",
+          "methodes#methode-racine",
+          "methodes#methode-calcul-derivee"
+        ],
+        "recall@5": 0.3333333333333333
+      },
+      {
+        "id": "q08",
+        "ranked": [
+          "cours#point-inflexion",
+          "cours#demi-tangentes",
+          "cours#tangente",
+          "methodes#methode-position-tangente",
+          "cours#tangente-verticale",
+          "methodes#methode-definition",
+          "methodes#methode-tableau-variation",
+          "cours#sens-variation",
+          "cours#nombre-derive",
+          "methodes#methode-signe-derivee"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q09",
+        "ranked": [
+          "methodes#methode-racine",
+          "cours#derivees-usuelles",
+          "cours#tangente-verticale",
+          "methodes#methode-valeur-absolue",
+          "cours#composee-usuelles",
+          "methodes#methode-limite-nombre-derive",
+          "cours#derivabilite-continuite",
+          "cours#nombre-derive",
+          "cours#extremums",
+          "methodes#methode-definition"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q10",
+        "ranked": [
+          "cours#extremums",
+          "methodes#methode-valeur-absolue",
+          "methodes#methode-limite-nombre-derive",
+          "cours#nombre-derive",
+          "methodes#methode-definition",
+          "cours#point-inflexion",
+          "cours#tangente-verticale",
+          "cours#sens-variation",
+          "cours#tangente",
+          "cours#demi-tangentes"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q11",
+        "ranked": [
+          "methodes#methode-tableau-variation",
+          "methodes#methode-signe-derivee",
+          "methodes#methode-calcul-derivee",
+          "methodes#methode-position-tangente",
+          "methodes#methode-tangente",
+          "cours#taux-accroissement",
+          "cours#sens-variation",
+          "methodes#methode-definition",
+          "methodes#methode-valeur-absolue",
+          "cours#tangente-verticale"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q12",
+        "ranked": [
+          "cours#accroissements-finis",
+          "methodes#methode-inegalite",
+          "cours#sens-variation",
+          "cours#taux-accroissement",
+          "methodes#methode-tableau-variation",
+          "cours#fonction-derivee",
+          "cours#extremums",
+          "cours#composee",
+          "methodes#methode-morceaux",
+          "cours#tangente-verticale"
+        ],
+        "recall@5": 0.5
+      },
+      {
+        "id": "q13",
+        "ranked": [
+          "methodes#methode-racine",
+          "cours#composee-usuelles",
+          "cours#derivees-usuelles",
+          "methodes#methode-signe-derivee",
+          "cours#derivees-successives",
+          "cours#nombre-derive",
+          "methodes#methode-valeur-absolue",
+          "cours#approximation-affine",
+          "methodes#methode-calcul-derivee",
+          "cours#operations-quotient"
+        ],
+        "recall@5": 0.5
+      },
+      {
+        "id": "q14",
+        "ranked": [
+          "cours#point-inflexion",
+          "methodes#methode-position-tangente",
+          "cours#demi-tangentes",
+          "cours#tangente",
+          "cours#tangente-verticale",
+          "cours#taux-accroissement",
+          "methodes#methode-tangente-parallele",
+          "cours#sens-variation",
+          "cours#extremums",
+          "cours#accroissements-finis"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q15",
+        "ranked": [
+          "methodes#methode-position-tangente",
+          "cours#tangente",
+          "cours#point-inflexion",
+          "cours#demi-tangentes",
+          "cours#tangente-verticale",
+          "methodes#methode-tangente-parallele",
+          "cours#derivabilite-laterale",
+          "methodes#methode-tableau-variation",
+          "methodes#methode-racine",
+          "methodes#methode-signe-derivee"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q16",
+        "ranked": [
+          "cours#tangente-verticale",
+          "cours#derivees-usuelles",
+          "methodes#methode-tangente",
+          "cours#composee-usuelles",
+          "methodes#methode-racine",
+          "cours#tangente",
+          "methodes#methode-signe-derivee",
+          "cours#derivees-successives",
+          "methodes#methode-limite-nombre-derive",
+          "cours#nombre-derive"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q17",
+        "ranked": [
+          "cours#composee-usuelles",
+          "cours#derivees-usuelles",
+          "cours#derivees-successives",
+          "methodes#methode-signe-derivee",
+          "methodes#methode-racine",
+          "cours#composee",
+          "methodes#methode-limite-nombre-derive",
+          "cours#operations-somme-produit",
+          "methodes#methode-calcul-derivee",
+          "cours#tangente-verticale"
+        ],
+        "recall@5": 0.0
+      },
+      {
+        "id": "q18",
+        "ranked": [
+          "methodes#methode-morceaux",
+          "methodes#methode-definition",
+          "cours#derivabilite-laterale",
+          "methodes#methode-tableau-variation",
+          "methodes#methode-limite-nombre-derive",
+          "cours#derivabilite-continuite",
+          "cours#tangente",
+          "cours#composee",
+          "cours#demi-tangentes",
+          "cours#fonction-derivee"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q19",
+        "ranked": [
+          "methodes#methode-racine",
+          "methodes#methode-signe-derivee",
+          "cours#derivees-usuelles",
+          "methodes#methode-calcul-derivee",
+          "cours#approximation-affine",
+          "methodes#methode-tangente",
+          "cours#composee-usuelles",
+          "methodes#methode-valeur-absolue",
+          "methodes#methode-definition",
+          "cours#tangente-verticale"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q20",
+        "ranked": [
+          "methodes#methode-limite-nombre-derive",
+          "cours#nombre-derive",
+          "cours#derivees-successives",
+          "cours#derivees-usuelles",
+          "methodes#methode-valeur-absolue",
+          "cours#tangente-verticale",
+          "methodes#methode-racine",
+          "methodes#methode-definition",
+          "cours#composee-usuelles",
+          "cours#sens-variation"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q21",
+        "ranked": [
+          "methodes#methode-inegalite",
+          "cours#accroissements-finis",
+          "cours#tangente-verticale",
+          "methodes#methode-racine",
+          "methodes#methode-valeur-absolue",
+          "cours#composee-usuelles",
+          "methodes#methode-signe-derivee",
+          "cours#derivees-usuelles",
+          "methodes#methode-morceaux",
+          "methodes#methode-tableau-variation"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q22",
+        "ranked": [
+          "cours#accroissements-finis",
+          "methodes#methode-inegalite",
+          "cours#taux-accroissement",
+          "methodes#methode-racine",
+          "methodes#methode-valeur-absolue",
+          "methodes#methode-morceaux",
+          "cours#tangente-verticale",
+          "cours#demi-tangentes",
+          "methodes#methode-definition",
+          "methodes#methode-calcul-derivee"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q23",
+        "ranked": [
+          "cours#accroissements-finis",
+          "methodes#methode-inegalite",
+          "methodes#methode-signe-derivee",
+          "methodes#methode-racine",
+          "methodes#methode-position-tangente",
+          "cours#composee-usuelles",
+          "cours#tangente",
+          "cours#approximation-affine",
+          "cours#tangente-verticale",
+          "cours#taux-accroissement"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q24",
+        "ranked": [
+          "methodes#methode-tangente-parallele",
+          "cours#tangente",
+          "cours#tangente-verticale",
+          "methodes#methode-position-tangente",
+          "cours#demi-tangentes",
+          "cours#point-inflexion",
+          "methodes#methode-tangente",
+          "cours#approximation-affine",
+          "methodes#methode-tableau-variation",
+          "cours#taux-accroissement"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q25",
+        "ranked": [
+          "methodes#methode-position-tangente",
+          "methodes#methode-tangente",
+          "methodes#methode-morceaux",
+          "cours#derivabilite-laterale",
+          "cours#tangente",
+          "cours#demi-tangentes",
+          "cours#approximation-affine",
+          "cours#fonction-derivee",
+          "methodes#methode-valeur-absolue",
+          "methodes#methode-definition"
+        ],
+        "recall@5": 0.0
+      },
+      {
+        "id": "q26",
+        "ranked": [
+          "methodes#methode-position-tangente",
+          "cours#tangente",
+          "cours#tangente-verticale",
+          "methodes#methode-tangente-parallele",
+          "cours#point-inflexion",
+          "methodes#methode-tangente",
+          "cours#demi-tangentes",
+          "methodes#methode-tableau-variation",
+          "cours#approximation-affine",
+          "cours#taux-accroissement"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q27",
+        "ranked": [
+          "cours#derivees-successives",
+          "cours#derivees-usuelles",
+          "cours#composee-usuelles",
+          "methodes#methode-racine",
+          "methodes#methode-limite-nombre-derive",
+          "cours#composee",
+          "methodes#methode-signe-derivee",
+          "cours#operations-somme-produit",
+          "methodes#methode-tangente",
+          "methodes#methode-calcul-derivee"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q28",
+        "ranked": [
+          "cours#tangente-verticale",
+          "methodes#methode-racine",
+          "methodes#methode-valeur-absolue",
+          "cours#nombre-derive",
+          "methodes#methode-definition",
+          "methodes#methode-limite-nombre-derive",
+          "cours#derivees-usuelles",
+          "cours#derivabilite-continuite",
+          "cours#demi-tangentes",
+          "cours#sens-variation"
+        ],
+        "recall@5": 0.0
+      },
+      {
+        "id": "q29",
+        "ranked": [
+          "methodes#methode-calcul-derivee",
+          "methodes#methode-definition",
+          "methodes#methode-tableau-variation",
+          "methodes#methode-morceaux",
+          "cours#derivabilite-continuite",
+          "cours#tangente",
+          "methodes#methode-position-tangente",
+          "methodes#methode-signe-derivee",
+          "cours#point-inflexion",
+          "cours#derivabilite-laterale"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q30",
+        "ranked": [
+          "methodes#methode-signe-derivee",
+          "methodes#methode-tableau-variation",
+          "cours#sens-variation",
+          "cours#point-inflexion",
+          "cours#derivees-successives",
+          "cours#operations-quotient",
+          "methodes#methode-calcul-derivee",
+          "cours#composee-usuelles",
+          "methodes#methode-limite-nombre-derive",
+          "cours#tangente"
+        ],
+        "recall@5": 1.0
+      }
+    ],
+    "lexical": [
+      {
+        "id": "q01",
+        "ranked": [
+          "cours#sens-variation",
+          "cours#nombre-derive",
+          "cours#fonction-derivee",
+          "cours#point-inflexion",
+          "cours#demi-tangentes",
+          "methodes#methode-morceaux",
+          "methodes#methode-limite-nombre-derive",
+          "methodes#methode-tangente-parallele",
+          "methodes#methode-valeur-absolue",
+          "cours#tangente"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q02",
+        "ranked": [
+          "methodes#methode-tangente-parallele",
+          "cours#demi-tangentes",
+          "cours#tangente",
+          "cours#tangente-verticale",
+          "cours#point-inflexion",
+          "methodes#methode-position-tangente",
+          "methodes#methode-valeur-absolue",
+          "cours#taux-accroissement",
+          "cours#derivabilite-laterale",
+          "cours#fonction-derivee"
+        ],
+        "recall@5": 0.5
+      },
+      {
+        "id": "q03",
+        "ranked": [
+          "cours#tangente",
+          "methodes#methode-position-tangente",
+          "methodes#methode-tangente-parallele",
+          "methodes#methode-tangente",
+          "cours#demi-tangentes",
+          "cours#tangente-verticale",
+          "cours#point-inflexion",
+          "cours#approximation-affine",
+          "methodes#methode-racine"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q04",
+        "ranked": [
+          "cours#derivabilite-continuite",
+          "methodes#methode-morceaux",
+          "cours#demi-tangentes",
+          "methodes#methode-tableau-variation",
+          "cours#fonction-derivee",
+          "cours#derivees-successives",
+          "cours#operations-somme-produit",
+          "cours#derivabilite-laterale",
+          "cours#nombre-derive",
+          "cours#composee"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q05",
+        "ranked": [
+          "cours#operations-quotient",
+          "cours#operations-somme-produit",
+          "methodes#methode-calcul-derivee",
+          "methodes#methode-racine",
+          "cours#composee-usuelles",
+          "cours#composee",
+          "cours#nombre-derive",
+          "methodes#methode-valeur-absolue",
+          "methodes#methode-signe-derivee",
+          "cours#taux-accroissement"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q06",
+        "ranked": [
+          "cours#operations-somme-produit",
+          "cours#derivees-successives",
+          "methodes#methode-limite-nombre-derive",
+          "cours#derivees-usuelles",
+          "cours#composee-usuelles",
+          "cours#composee",
+          "cours#accroissements-finis",
+          "methodes#methode-inegalite",
+          "cours#fonction-derivee",
+          "cours#derivabilite-laterale"
+        ],
+        "recall@5": 0.5
+      },
+      {
+        "id": "q07",
+        "ranked": [
+          "methodes#methode-valeur-absolue",
+          "methodes#methode-position-tangente",
+          "methodes#methode-signe-derivee",
+          "methodes#methode-tableau-variation",
+          "methodes#methode-definition",
+          "methodes#methode-inegalite",
+          "cours#composee-usuelles",
+          "methodes#methode-tangente",
+          "methodes#methode-racine",
+          "methodes#methode-tangente-parallele"
+        ],
+        "recall@5": 0.3333333333333333
+      },
+      {
+        "id": "q08",
+        "ranked": [
+          "cours#point-inflexion",
+          "cours#demi-tangentes",
+          "cours#tangente",
+          "methodes#methode-position-tangente",
+          "cours#tangente-verticale",
+          "cours#taux-accroissement",
+          "methodes#methode-tangente-parallele",
+          "methodes#methode-valeur-absolue",
+          "cours#approximation-affine",
+          "methodes#methode-racine"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q09",
+        "ranked": [
+          "methodes#methode-racine",
+          "cours#tangente-verticale",
+          "cours#approximation-affine",
+          "cours#derivees-usuelles",
+          "cours#composee-usuelles",
+          "cours#derivabilite-continuite",
+          "methodes#methode-limite-nombre-derive",
+          "cours#sens-variation",
+          "cours#demi-tangentes",
+          "cours#extremums"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q10",
+        "ranked": [
+          "cours#extremums",
+          "methodes#methode-valeur-absolue",
+          "cours#operations-quotient",
+          "methodes#methode-racine",
+          "methodes#methode-limite-nombre-derive",
+          "methodes#methode-inegalite",
+          "cours#point-inflexion",
+          "cours#demi-tangentes",
+          "methodes#methode-tangente-parallele",
+          "cours#tangente"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q11",
+        "ranked": [
+          "methodes#methode-tableau-variation",
+          "methodes#methode-signe-derivee",
+          "cours#sens-variation",
+          "methodes#methode-inegalite"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q12",
+        "ranked": [
+          "cours#sens-variation",
+          "cours#fonction-derivee",
+          "methodes#methode-tableau-variation",
+          "cours#accroissements-finis",
+          "cours#extremums",
+          "cours#composee",
+          "cours#taux-accroissement",
+          "methodes#methode-inegalite",
+          "cours#derivees-usuelles",
+          "cours#derivabilite-continuite"
+        ],
+        "recall@5": 0.5
+      },
+      {
+        "id": "q13",
+        "ranked": [
+          "cours#approximation-affine",
+          "methodes#methode-tangente-parallele",
+          "methodes#methode-tableau-variation",
+          "methodes#methode-limite-nombre-derive",
+          "methodes#methode-valeur-absolue",
+          "cours#derivees-usuelles",
+          "cours#composee-usuelles",
+          "methodes#methode-tangente",
+          "methodes#methode-racine",
+          "cours#operations-quotient"
+        ],
+        "recall@5": 0.0
+      },
+      {
+        "id": "q14",
+        "ranked": [
+          "cours#point-inflexion",
+          "methodes#methode-position-tangente",
+          "cours#demi-tangentes",
+          "methodes#methode-tangente-parallele",
+          "methodes#methode-valeur-absolue",
+          "cours#tangente",
+          "cours#tangente-verticale",
+          "cours#taux-accroissement",
+          "methodes#methode-definition",
+          "cours#sens-variation"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q15",
+        "ranked": [
+          "cours#tangente",
+          "cours#demi-tangentes",
+          "cours#derivabilite-laterale",
+          "methodes#methode-valeur-absolue",
+          "cours#taux-accroissement",
+          "cours#tangente-verticale",
+          "cours#extremums",
+          "methodes#methode-position-tangente",
+          "methodes#methode-tangente-parallele",
+          "cours#fonction-derivee"
+        ],
+        "recall@5": 0.0
+      },
+      {
+        "id": "q16",
+        "ranked": [
+          "cours#derivees-usuelles",
+          "cours#derivees-successives",
+          "cours#operations-somme-produit",
+          "cours#nombre-derive",
+          "cours#fonction-derivee",
+          "cours#derivabilite-laterale",
+          "cours#derivabilite-continuite",
+          "cours#composee",
+          "cours#sens-variation",
+          "methodes#methode-morceaux"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q17",
+        "ranked": [
+          "cours#operations-somme-produit",
+          "cours#derivees-successives",
+          "methodes#methode-limite-nombre-derive",
+          "cours#derivees-usuelles",
+          "cours#composee-usuelles",
+          "cours#point-inflexion",
+          "cours#composee",
+          "cours#accroissements-finis",
+          "methodes#methode-inegalite",
+          "cours#nombre-derive"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q18",
+        "ranked": [
+          "methodes#methode-definition",
+          "cours#derivabilite-laterale",
+          "methodes#methode-morceaux",
+          "methodes#methode-inegalite",
+          "cours#taux-accroissement",
+          "cours#point-inflexion",
+          "cours#demi-tangentes",
+          "methodes#methode-tangente-parallele",
+          "cours#derivees-usuelles",
+          "methodes#methode-valeur-absolue"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q19",
+        "ranked": [
+          "cours#derivabilite-continuite",
+          "methodes#methode-signe-derivee",
+          "cours#nombre-derive",
+          "methodes#methode-definition",
+          "methodes#methode-calcul-derivee",
+          "methodes#methode-morceaux",
+          "methodes#methode-valeur-absolue",
+          "methodes#methode-racine",
+          "cours#composee-usuelles",
+          "cours#derivees-usuelles"
+        ],
+        "recall@5": 0.0
+      },
+      {
+        "id": "q20",
+        "ranked": [
+          "cours#nombre-derive",
+          "methodes#methode-limite-nombre-derive",
+          "methodes#methode-morceaux",
+          "methodes#methode-racine",
+          "cours#operations-quotient",
+          "cours#sens-variation",
+          "cours#derivees-usuelles",
+          "cours#tangente-verticale",
+          "methodes#methode-inegalite",
+          "cours#derivees-successives"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q21",
+        "ranked": [
+          "methodes#methode-inegalite",
+          "cours#operations-quotient",
+          "cours#composee",
+          "cours#fonction-derivee",
+          "methodes#methode-morceaux",
+          "cours#derivees-successives",
+          "cours#operations-somme-produit",
+          "cours#accroissements-finis",
+          "methodes#methode-signe-derivee",
+          "methodes#methode-limite-nombre-derive"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q22",
+        "ranked": [
+          "cours#accroissements-finis",
+          "methodes#methode-definition",
+          "cours#nombre-derive",
+          "cours#derivabilite-laterale",
+          "methodes#methode-inegalite",
+          "cours#sens-variation",
+          "cours#taux-accroissement",
+          "cours#tangente-verticale",
+          "methodes#methode-calcul-derivee",
+          "methodes#methode-racine"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q23",
+        "ranked": [
+          "cours#accroissements-finis",
+          "cours#composee-usuelles",
+          "methodes#methode-signe-derivee",
+          "cours#derivees-successives",
+          "cours#operations-somme-produit",
+          "methodes#methode-inegalite",
+          "methodes#methode-limite-nombre-derive",
+          "cours#derivees-usuelles",
+          "cours#fonction-derivee",
+          "cours#composee"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q24",
+        "ranked": [
+          "methodes#methode-tangente-parallele",
+          "cours#tangente",
+          "cours#point-inflexion",
+          "methodes#methode-position-tangente",
+          "cours#demi-tangentes",
+          "cours#tangente-verticale",
+          "cours#approximation-affine",
+          "methodes#methode-racine",
+          "cours#taux-accroissement",
+          "methodes#methode-tangente"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q25",
+        "ranked": [
+          "methodes#methode-position-tangente",
+          "cours#taux-accroissement",
+          "methodes#methode-signe-derivee",
+          "cours#derivees-successives",
+          "cours#extremums",
+          "methodes#methode-tangente",
+          "cours#derivabilite-laterale",
+          "cours#approximation-affine",
+          "cours#nombre-derive",
+          "cours#tangente"
+        ],
+        "recall@5": 0.0
+      },
+      {
+        "id": "q26",
+        "ranked": [
+          "methodes#methode-position-tangente",
+          "cours#tangente",
+          "cours#tangente-verticale",
+          "cours#demi-tangentes",
+          "cours#point-inflexion",
+          "cours#approximation-affine",
+          "methodes#methode-racine",
+          "methodes#methode-tangente-parallele",
+          "methodes#methode-tangente",
+          "cours#taux-accroissement"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q27",
+        "ranked": [
+          "cours#derivees-successives",
+          "cours#derivees-usuelles",
+          "methodes#methode-limite-nombre-derive",
+          "cours#operations-somme-produit",
+          "cours#composee",
+          "cours#composee-usuelles",
+          "cours#accroissements-finis",
+          "methodes#methode-inegalite",
+          "cours#nombre-derive",
+          "cours#fonction-derivee"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q28",
+        "ranked": [
+          "cours#sens-variation",
+          "methodes#methode-signe-derivee",
+          "methodes#methode-tableau-variation",
+          "cours#derivees-usuelles",
+          "methodes#methode-valeur-absolue",
+          "methodes#methode-limite-nombre-derive",
+          "cours#composee",
+          "cours#composee-usuelles",
+          "methodes#methode-tangente",
+          "cours#demi-tangentes"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q29",
+        "ranked": [
+          "methodes#methode-definition",
+          "methodes#methode-morceaux"
+        ],
+        "recall@5": 0.0
+      },
+      {
+        "id": "q30",
+        "ranked": [
+          "methodes#methode-signe-derivee",
+          "methodes#methode-tableau-variation",
+          "methodes#methode-position-tangente",
+          "methodes#methode-valeur-absolue",
+          "methodes#methode-inegalite",
+          "methodes#methode-definition",
+          "cours#point-inflexion",
+          "cours#extremums",
+          "methodes#methode-calcul-derivee",
+          "cours#operations-quotient"
+        ],
+        "recall@5": 1.0
+      }
+    ],
+    "hybrid": [
+      {
+        "id": "q01",
+        "ranked": [
+          "cours#nombre-derive",
+          "cours#point-inflexion",
+          "cours#fonction-derivee",
+          "cours#sens-variation",
+          "cours#demi-tangentes",
+          "methodes#methode-limite-nombre-derive",
+          "methodes#methode-definition",
+          "cours#tangente",
+          "methodes#methode-valeur-absolue",
+          "cours#tangente-verticale"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q02",
+        "ranked": [
+          "methodes#methode-tangente-parallele",
+          "cours#tangente",
+          "cours#demi-tangentes",
+          "methodes#methode-position-tangente",
+          "cours#point-inflexion",
+          "cours#tangente-verticale",
+          "cours#taux-accroissement",
+          "cours#approximation-affine",
+          "methodes#methode-valeur-absolue",
+          "cours#derivabilite-laterale"
+        ],
+        "recall@5": 0.5
+      },
+      {
+        "id": "q03",
+        "ranked": [
+          "cours#tangente",
+          "methodes#methode-tangente",
+          "methodes#methode-position-tangente",
+          "cours#tangente-verticale",
+          "methodes#methode-tangente-parallele",
+          "cours#demi-tangentes",
+          "cours#point-inflexion",
+          "cours#approximation-affine",
+          "methodes#methode-racine",
+          "cours#taux-accroissement"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q04",
+        "ranked": [
+          "cours#derivabilite-continuite",
+          "cours#demi-tangentes",
+          "methodes#methode-morceaux",
+          "cours#fonction-derivee",
+          "cours#nombre-derive",
+          "cours#derivabilite-laterale",
+          "methodes#methode-tableau-variation",
+          "cours#sens-variation",
+          "cours#composee",
+          "cours#derivees-successives"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q05",
+        "ranked": [
+          "cours#operations-quotient",
+          "cours#operations-somme-produit",
+          "methodes#methode-calcul-derivee",
+          "methodes#methode-racine",
+          "cours#composee-usuelles",
+          "methodes#methode-valeur-absolue",
+          "cours#composee",
+          "cours#nombre-derive",
+          "cours#fonction-derivee",
+          "cours#taux-accroissement"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q06",
+        "ranked": [
+          "cours#composee-usuelles",
+          "cours#derivees-usuelles",
+          "cours#operations-somme-produit",
+          "cours#derivees-successives",
+          "cours#composee",
+          "methodes#methode-limite-nombre-derive",
+          "methodes#methode-calcul-derivee",
+          "methodes#methode-signe-derivee",
+          "methodes#methode-inegalite",
+          "methodes#methode-valeur-absolue"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q07",
+        "ranked": [
+          "methodes#methode-valeur-absolue",
+          "methodes#methode-definition",
+          "methodes#methode-tableau-variation",
+          "methodes#methode-signe-derivee",
+          "methodes#methode-tangente",
+          "cours#derivees-usuelles",
+          "cours#composee-usuelles",
+          "methodes#methode-racine",
+          "cours#nombre-derive",
+          "cours#operations-quotient"
+        ],
+        "recall@5": 0.3333333333333333
+      },
+      {
+        "id": "q08",
+        "ranked": [
+          "cours#point-inflexion",
+          "cours#demi-tangentes",
+          "cours#tangente",
+          "methodes#methode-position-tangente",
+          "cours#tangente-verticale",
+          "methodes#methode-definition",
+          "methodes#methode-tangente-parallele",
+          "cours#sens-variation",
+          "cours#taux-accroissement",
+          "methodes#methode-valeur-absolue"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q09",
+        "ranked": [
+          "methodes#methode-racine",
+          "cours#tangente-verticale",
+          "cours#derivees-usuelles",
+          "cours#composee-usuelles",
+          "cours#derivabilite-continuite",
+          "methodes#methode-limite-nombre-derive",
+          "cours#approximation-affine",
+          "methodes#methode-valeur-absolue",
+          "cours#nombre-derive",
+          "cours#sens-variation"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q10",
+        "ranked": [
+          "cours#extremums",
+          "methodes#methode-valeur-absolue",
+          "methodes#methode-limite-nombre-derive",
+          "cours#point-inflexion",
+          "cours#operations-quotient",
+          "methodes#methode-definition",
+          "methodes#methode-racine",
+          "cours#demi-tangentes",
+          "cours#tangente",
+          "cours#tangente-verticale"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q11",
+        "ranked": [
+          "methodes#methode-tableau-variation",
+          "methodes#methode-signe-derivee",
+          "cours#sens-variation",
+          "methodes#methode-calcul-derivee",
+          "methodes#methode-inegalite",
+          "methodes#methode-position-tangente",
+          "methodes#methode-tangente",
+          "cours#taux-accroissement",
+          "methodes#methode-definition",
+          "methodes#methode-valeur-absolue"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q12",
+        "ranked": [
+          "cours#sens-variation",
+          "cours#accroissements-finis",
+          "cours#fonction-derivee",
+          "methodes#methode-tableau-variation",
+          "methodes#methode-inegalite",
+          "cours#taux-accroissement",
+          "cours#extremums",
+          "cours#composee",
+          "cours#derivees-usuelles",
+          "methodes#methode-morceaux"
+        ],
+        "recall@5": 0.5
+      },
+      {
+        "id": "q13",
+        "ranked": [
+          "cours#approximation-affine",
+          "cours#composee-usuelles",
+          "cours#derivees-usuelles",
+          "methodes#methode-racine",
+          "methodes#methode-valeur-absolue",
+          "methodes#methode-tableau-variation",
+          "methodes#methode-limite-nombre-derive",
+          "cours#operations-quotient",
+          "methodes#methode-signe-derivee",
+          "cours#nombre-derive"
+        ],
+        "recall@5": 0.5
+      },
+      {
+        "id": "q14",
+        "ranked": [
+          "cours#point-inflexion",
+          "methodes#methode-position-tangente",
+          "cours#demi-tangentes",
+          "cours#tangente",
+          "methodes#methode-tangente-parallele",
+          "cours#tangente-verticale",
+          "cours#taux-accroissement",
+          "cours#sens-variation",
+          "methodes#methode-definition",
+          "methodes#methode-valeur-absolue"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q15",
+        "ranked": [
+          "cours#tangente",
+          "cours#demi-tangentes",
+          "methodes#methode-position-tangente",
+          "cours#derivabilite-laterale",
+          "cours#tangente-verticale",
+          "cours#point-inflexion",
+          "methodes#methode-tangente-parallele",
+          "cours#taux-accroissement",
+          "methodes#methode-valeur-absolue",
+          "methodes#methode-racine"
+        ],
+        "recall@5": 0.5
+      },
+      {
+        "id": "q16",
+        "ranked": [
+          "cours#derivees-usuelles",
+          "cours#derivees-successives",
+          "cours#nombre-derive",
+          "cours#tangente-verticale",
+          "cours#composee-usuelles",
+          "methodes#methode-limite-nombre-derive",
+          "methodes#methode-racine",
+          "cours#demi-tangentes",
+          "methodes#methode-valeur-absolue",
+          "cours#sens-variation"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q17",
+        "ranked": [
+          "cours#derivees-successives",
+          "cours#composee-usuelles",
+          "cours#derivees-usuelles",
+          "cours#operations-somme-produit",
+          "methodes#methode-limite-nombre-derive",
+          "cours#composee",
+          "cours#point-inflexion",
+          "cours#nombre-derive",
+          "methodes#methode-racine",
+          "cours#tangente-verticale"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q18",
+        "ranked": [
+          "methodes#methode-definition",
+          "methodes#methode-morceaux",
+          "cours#derivabilite-laterale",
+          "cours#demi-tangentes",
+          "cours#tangente",
+          "methodes#methode-valeur-absolue",
+          "cours#derivabilite-continuite",
+          "cours#point-inflexion",
+          "cours#fonction-derivee",
+          "cours#sens-variation"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q19",
+        "ranked": [
+          "methodes#methode-signe-derivee",
+          "methodes#methode-racine",
+          "methodes#methode-calcul-derivee",
+          "cours#derivees-usuelles",
+          "methodes#methode-definition",
+          "cours#derivabilite-continuite",
+          "methodes#methode-valeur-absolue",
+          "cours#composee-usuelles",
+          "cours#nombre-derive",
+          "methodes#methode-morceaux"
+        ],
+        "recall@5": 0.0
+      },
+      {
+        "id": "q20",
+        "ranked": [
+          "cours#nombre-derive",
+          "methodes#methode-limite-nombre-derive",
+          "cours#derivees-usuelles",
+          "methodes#methode-racine",
+          "cours#derivees-successives",
+          "cours#tangente-verticale",
+          "cours#sens-variation",
+          "methodes#methode-valeur-absolue",
+          "cours#operations-quotient",
+          "methodes#methode-morceaux"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q21",
+        "ranked": [
+          "methodes#methode-inegalite",
+          "cours#accroissements-finis",
+          "methodes#methode-morceaux",
+          "methodes#methode-signe-derivee",
+          "cours#composee-usuelles",
+          "cours#derivees-usuelles",
+          "cours#tangente-verticale",
+          "methodes#methode-valeur-absolue",
+          "methodes#methode-limite-nombre-derive",
+          "methodes#methode-racine"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q22",
+        "ranked": [
+          "cours#accroissements-finis",
+          "methodes#methode-inegalite",
+          "cours#taux-accroissement",
+          "methodes#methode-definition",
+          "methodes#methode-racine",
+          "cours#tangente-verticale",
+          "methodes#methode-morceaux",
+          "methodes#methode-valeur-absolue",
+          "methodes#methode-calcul-derivee",
+          "cours#nombre-derive"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q23",
+        "ranked": [
+          "cours#accroissements-finis",
+          "methodes#methode-signe-derivee",
+          "cours#composee-usuelles",
+          "methodes#methode-inegalite",
+          "methodes#methode-limite-nombre-derive",
+          "cours#taux-accroissement",
+          "cours#derivees-usuelles",
+          "cours#derivees-successives",
+          "methodes#methode-racine",
+          "cours#operations-somme-produit"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q24",
+        "ranked": [
+          "methodes#methode-tangente-parallele",
+          "cours#tangente",
+          "methodes#methode-position-tangente",
+          "cours#point-inflexion",
+          "cours#tangente-verticale",
+          "cours#demi-tangentes",
+          "cours#approximation-affine",
+          "methodes#methode-tangente",
+          "cours#taux-accroissement",
+          "methodes#methode-racine"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q25",
+        "ranked": [
+          "methodes#methode-position-tangente",
+          "methodes#methode-tangente",
+          "cours#derivabilite-laterale",
+          "cours#taux-accroissement",
+          "cours#tangente",
+          "cours#approximation-affine",
+          "cours#fonction-derivee",
+          "methodes#methode-morceaux",
+          "cours#demi-tangentes",
+          "cours#nombre-derive"
+        ],
+        "recall@5": 0.0
+      },
+      {
+        "id": "q26",
+        "ranked": [
+          "methodes#methode-position-tangente",
+          "cours#tangente",
+          "cours#tangente-verticale",
+          "cours#point-inflexion",
+          "cours#demi-tangentes",
+          "methodes#methode-tangente-parallele",
+          "cours#approximation-affine",
+          "methodes#methode-tangente",
+          "cours#taux-accroissement",
+          "methodes#methode-racine"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q27",
+        "ranked": [
+          "cours#derivees-successives",
+          "cours#derivees-usuelles",
+          "methodes#methode-limite-nombre-derive",
+          "cours#composee-usuelles",
+          "cours#composee",
+          "cours#operations-somme-produit",
+          "cours#nombre-derive",
+          "cours#derivabilite-continuite",
+          "cours#fonction-derivee",
+          "methodes#methode-calcul-derivee"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q28",
+        "ranked": [
+          "methodes#methode-valeur-absolue",
+          "cours#sens-variation",
+          "cours#derivees-usuelles",
+          "methodes#methode-limite-nombre-derive",
+          "methodes#methode-tableau-variation",
+          "cours#tangente-verticale",
+          "methodes#methode-signe-derivee",
+          "methodes#methode-racine",
+          "methodes#methode-definition",
+          "cours#demi-tangentes"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q29",
+        "ranked": [
+          "methodes#methode-definition",
+          "methodes#methode-morceaux",
+          "methodes#methode-calcul-derivee",
+          "methodes#methode-tableau-variation",
+          "cours#derivabilite-continuite",
+          "cours#tangente",
+          "methodes#methode-position-tangente",
+          "methodes#methode-signe-derivee",
+          "cours#point-inflexion",
+          "cours#derivabilite-laterale"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q30",
+        "ranked": [
+          "methodes#methode-signe-derivee",
+          "methodes#methode-tableau-variation",
+          "cours#point-inflexion",
+          "cours#sens-variation",
+          "cours#operations-quotient",
+          "methodes#methode-calcul-derivee",
+          "cours#derivees-successives",
+          "methodes#methode-position-tangente",
+          "methodes#methode-definition",
+          "cours#extremums"
+        ],
+        "recall@5": 1.0
+      }
+    ],
+    "rerank": [
+      {
+        "id": "q01",
+        "ranked": [
+          "cours#nombre-derive",
+          "cours#tangente",
+          "cours#fonction-derivee",
+          "methodes#methode-definition",
+          "cours#point-inflexion",
+          "cours#sens-variation",
+          "cours#demi-tangentes",
+          "methodes#methode-limite-nombre-derive",
+          "methodes#methode-valeur-absolue",
+          "cours#tangente-verticale"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q02",
+        "ranked": [
+          "cours#tangente",
+          "cours#taux-accroissement",
+          "cours#derivabilite-laterale",
+          "cours#demi-tangentes",
+          "methodes#methode-tangente-parallele",
+          "methodes#methode-position-tangente",
+          "cours#point-inflexion",
+          "cours#tangente-verticale",
+          "cours#approximation-affine",
+          "methodes#methode-valeur-absolue"
+        ],
+        "recall@5": 0.5
+      },
+      {
+        "id": "q03",
+        "ranked": [
+          "cours#tangente",
+          "methodes#methode-tangente",
+          "methodes#methode-position-tangente",
+          "cours#tangente-verticale",
+          "methodes#methode-tangente-parallele",
+          "cours#demi-tangentes",
+          "cours#point-inflexion",
+          "cours#approximation-affine",
+          "methodes#methode-racine",
+          "cours#taux-accroissement"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q04",
+        "ranked": [
+          "cours#derivabilite-continuite",
+          "cours#demi-tangentes",
+          "methodes#methode-morceaux",
+          "cours#fonction-derivee",
+          "cours#nombre-derive",
+          "cours#derivabilite-laterale",
+          "methodes#methode-tableau-variation",
+          "cours#sens-variation",
+          "cours#composee",
+          "cours#derivees-successives"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q05",
+        "ranked": [
+          "cours#operations-quotient",
+          "cours#operations-somme-produit",
+          "methodes#methode-calcul-derivee",
+          "methodes#methode-racine",
+          "cours#composee-usuelles",
+          "methodes#methode-valeur-absolue",
+          "cours#composee",
+          "cours#nombre-derive",
+          "cours#fonction-derivee",
+          "cours#taux-accroissement"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q06",
+        "ranked": [
+          "cours#composee-usuelles",
+          "cours#composee",
+          "cours#derivees-usuelles",
+          "cours#operations-somme-produit",
+          "cours#derivees-successives",
+          "methodes#methode-limite-nombre-derive",
+          "methodes#methode-calcul-derivee",
+          "methodes#methode-signe-derivee",
+          "methodes#methode-inegalite",
+          "methodes#methode-valeur-absolue"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q07",
+        "ranked": [
+          "methodes#methode-valeur-absolue",
+          "methodes#methode-definition",
+          "cours#nombre-derive",
+          "methodes#methode-tableau-variation",
+          "methodes#methode-signe-derivee",
+          "methodes#methode-tangente",
+          "cours#derivees-usuelles",
+          "cours#composee-usuelles",
+          "methodes#methode-racine",
+          "cours#operations-quotient"
+        ],
+        "recall@5": 0.3333333333333333
+      },
+      {
+        "id": "q08",
+        "ranked": [
+          "cours#demi-tangentes",
+          "methodes#methode-valeur-absolue",
+          "methodes#methode-definition",
+          "cours#taux-accroissement",
+          "cours#point-inflexion",
+          "cours#tangente",
+          "methodes#methode-position-tangente",
+          "cours#tangente-verticale",
+          "methodes#methode-tangente-parallele",
+          "cours#sens-variation"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q09",
+        "ranked": [
+          "cours#tangente-verticale",
+          "cours#derivees-usuelles",
+          "methodes#methode-racine",
+          "cours#nombre-derive",
+          "cours#derivabilite-continuite",
+          "cours#composee-usuelles",
+          "methodes#methode-limite-nombre-derive",
+          "cours#approximation-affine",
+          "methodes#methode-valeur-absolue",
+          "cours#sens-variation"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q10",
+        "ranked": [
+          "cours#extremums",
+          "cours#tangente",
+          "methodes#methode-valeur-absolue",
+          "methodes#methode-limite-nombre-derive",
+          "cours#point-inflexion",
+          "cours#operations-quotient",
+          "methodes#methode-definition",
+          "methodes#methode-racine",
+          "cours#demi-tangentes",
+          "cours#tangente-verticale"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q11",
+        "ranked": [
+          "methodes#methode-tableau-variation",
+          "methodes#methode-signe-derivee",
+          "cours#sens-variation",
+          "methodes#methode-calcul-derivee",
+          "methodes#methode-inegalite",
+          "methodes#methode-position-tangente",
+          "methodes#methode-tangente",
+          "cours#taux-accroissement",
+          "methodes#methode-definition",
+          "methodes#methode-valeur-absolue"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q12",
+        "ranked": [
+          "cours#sens-variation",
+          "methodes#methode-tableau-variation",
+          "cours#derivees-usuelles",
+          "cours#fonction-derivee",
+          "cours#accroissements-finis",
+          "methodes#methode-inegalite",
+          "cours#taux-accroissement",
+          "cours#extremums",
+          "cours#composee",
+          "methodes#methode-morceaux"
+        ],
+        "recall@5": 0.5
+      },
+      {
+        "id": "q13",
+        "ranked": [
+          "cours#composee-usuelles",
+          "cours#derivees-usuelles",
+          "cours#approximation-affine",
+          "methodes#methode-racine",
+          "methodes#methode-valeur-absolue",
+          "methodes#methode-tableau-variation",
+          "methodes#methode-limite-nombre-derive",
+          "cours#operations-quotient",
+          "methodes#methode-signe-derivee",
+          "cours#nombre-derive"
+        ],
+        "recall@5": 0.5
+      },
+      {
+        "id": "q14",
+        "ranked": [
+          "cours#point-inflexion",
+          "methodes#methode-position-tangente",
+          "cours#tangente",
+          "cours#demi-tangentes",
+          "methodes#methode-tangente-parallele",
+          "cours#tangente-verticale",
+          "cours#taux-accroissement",
+          "cours#sens-variation",
+          "methodes#methode-definition",
+          "methodes#methode-valeur-absolue"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q15",
+        "ranked": [
+          "cours#point-inflexion",
+          "methodes#methode-position-tangente",
+          "cours#tangente",
+          "cours#demi-tangentes",
+          "cours#derivabilite-laterale",
+          "cours#tangente-verticale",
+          "methodes#methode-tangente-parallele",
+          "cours#taux-accroissement",
+          "methodes#methode-valeur-absolue",
+          "methodes#methode-racine"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q16",
+        "ranked": [
+          "cours#derivees-usuelles",
+          "cours#derivees-successives",
+          "cours#nombre-derive",
+          "cours#tangente-verticale",
+          "cours#composee-usuelles",
+          "methodes#methode-limite-nombre-derive",
+          "methodes#methode-racine",
+          "cours#demi-tangentes",
+          "methodes#methode-valeur-absolue",
+          "cours#sens-variation"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q17",
+        "ranked": [
+          "cours#operations-somme-produit",
+          "cours#derivees-usuelles",
+          "cours#derivees-successives",
+          "cours#composee-usuelles",
+          "methodes#methode-limite-nombre-derive",
+          "cours#composee",
+          "cours#point-inflexion",
+          "cours#nombre-derive",
+          "methodes#methode-racine",
+          "cours#tangente-verticale"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q18",
+        "ranked": [
+          "methodes#methode-morceaux",
+          "cours#derivabilite-laterale",
+          "methodes#methode-definition",
+          "cours#derivabilite-continuite",
+          "cours#demi-tangentes",
+          "cours#tangente",
+          "methodes#methode-valeur-absolue",
+          "cours#point-inflexion",
+          "cours#fonction-derivee",
+          "cours#sens-variation"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q19",
+        "ranked": [
+          "cours#derivees-usuelles",
+          "cours#composee-usuelles",
+          "methodes#methode-definition",
+          "methodes#methode-signe-derivee",
+          "methodes#methode-racine",
+          "methodes#methode-calcul-derivee",
+          "cours#derivabilite-continuite",
+          "methodes#methode-valeur-absolue",
+          "cours#nombre-derive",
+          "methodes#methode-morceaux"
+        ],
+        "recall@5": 0.0
+      },
+      {
+        "id": "q20",
+        "ranked": [
+          "methodes#methode-limite-nombre-derive",
+          "cours#nombre-derive",
+          "cours#derivees-usuelles",
+          "methodes#methode-racine",
+          "cours#derivees-successives",
+          "cours#tangente-verticale",
+          "cours#sens-variation",
+          "methodes#methode-valeur-absolue",
+          "cours#operations-quotient",
+          "methodes#methode-morceaux"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q21",
+        "ranked": [
+          "methodes#methode-inegalite",
+          "cours#accroissements-finis",
+          "methodes#methode-morceaux",
+          "methodes#methode-signe-derivee",
+          "cours#composee-usuelles",
+          "cours#derivees-usuelles",
+          "cours#tangente-verticale",
+          "methodes#methode-valeur-absolue",
+          "methodes#methode-limite-nombre-derive",
+          "methodes#methode-racine"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q22",
+        "ranked": [
+          "cours#accroissements-finis",
+          "methodes#methode-inegalite",
+          "cours#taux-accroissement",
+          "methodes#methode-definition",
+          "methodes#methode-racine",
+          "cours#tangente-verticale",
+          "methodes#methode-morceaux",
+          "methodes#methode-valeur-absolue",
+          "methodes#methode-calcul-derivee",
+          "cours#nombre-derive"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q23",
+        "ranked": [
+          "cours#accroissements-finis",
+          "methodes#methode-signe-derivee",
+          "cours#composee-usuelles",
+          "methodes#methode-inegalite",
+          "methodes#methode-limite-nombre-derive",
+          "cours#taux-accroissement",
+          "cours#derivees-usuelles",
+          "cours#derivees-successives",
+          "methodes#methode-racine",
+          "cours#operations-somme-produit"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q24",
+        "ranked": [
+          "methodes#methode-tangente-parallele",
+          "cours#tangente",
+          "methodes#methode-position-tangente",
+          "cours#point-inflexion",
+          "cours#tangente-verticale",
+          "cours#demi-tangentes",
+          "cours#approximation-affine",
+          "methodes#methode-tangente",
+          "cours#taux-accroissement",
+          "methodes#methode-racine"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q25",
+        "ranked": [
+          "cours#fonction-derivee",
+          "cours#nombre-derive",
+          "cours#tangente",
+          "methodes#methode-tangente",
+          "methodes#methode-position-tangente",
+          "cours#derivabilite-laterale",
+          "cours#taux-accroissement",
+          "cours#approximation-affine",
+          "methodes#methode-morceaux",
+          "cours#demi-tangentes"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q26",
+        "ranked": [
+          "methodes#methode-position-tangente",
+          "cours#point-inflexion",
+          "cours#tangente",
+          "cours#tangente-verticale",
+          "cours#demi-tangentes",
+          "methodes#methode-tangente-parallele",
+          "cours#approximation-affine",
+          "methodes#methode-tangente",
+          "cours#taux-accroissement",
+          "methodes#methode-racine"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q27",
+        "ranked": [
+          "cours#derivees-usuelles",
+          "cours#derivees-successives",
+          "methodes#methode-limite-nombre-derive",
+          "cours#composee-usuelles",
+          "cours#composee",
+          "cours#operations-somme-produit",
+          "cours#nombre-derive",
+          "cours#derivabilite-continuite",
+          "cours#fonction-derivee",
+          "methodes#methode-calcul-derivee"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q28",
+        "ranked": [
+          "cours#sens-variation",
+          "cours#derivees-usuelles",
+          "methodes#methode-valeur-absolue",
+          "methodes#methode-limite-nombre-derive",
+          "methodes#methode-tableau-variation",
+          "cours#tangente-verticale",
+          "methodes#methode-signe-derivee",
+          "methodes#methode-racine",
+          "methodes#methode-definition",
+          "cours#demi-tangentes"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q29",
+        "ranked": [
+          "methodes#methode-calcul-derivee",
+          "methodes#methode-definition",
+          "methodes#methode-morceaux",
+          "methodes#methode-tableau-variation",
+          "cours#derivabilite-continuite",
+          "cours#tangente",
+          "methodes#methode-position-tangente",
+          "methodes#methode-signe-derivee",
+          "cours#point-inflexion",
+          "cours#derivabilite-laterale"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q30",
+        "ranked": [
+          "methodes#methode-signe-derivee",
+          "methodes#methode-tableau-variation",
+          "cours#sens-variation",
+          "cours#extremums",
+          "cours#point-inflexion",
+          "cours#operations-quotient",
+          "methodes#methode-calcul-derivee",
+          "cours#derivees-successives",
+          "methodes#methode-position-tangente",
+          "methodes#methode-definition"
+        ],
+        "recall@5": 1.0
+      }
+    ]
+  }
+}

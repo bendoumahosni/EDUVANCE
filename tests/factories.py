@@ -1,6 +1,9 @@
 """Fabriques d'objets de test."""
 
+import hashlib
+import math
 import uuid
+from collections.abc import Sequence
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
@@ -10,6 +13,8 @@ from eduvance.agents.diagnostic.graph import DiagnosticAgent, DiagnosticLimits
 from eduvance.agents.session.graph import SessionGraph
 from eduvance.agents.tutor.agent import TutorAgent, TutorLimits
 from eduvance.catalogue.models import Misconception
+from eduvance.services.rag.embeddings import EMBEDDING_DIMENSIONS
+from eduvance.services.rag.lexical import tokenize
 from eduvance.services.source_checker.checker import SourceChecker, SourceCheckerLimits
 from eduvance.twin.models import Event, EvidenceKind, Outcome
 
@@ -215,3 +220,41 @@ def build_session_graph(
         checkpointer,
         "fake-model",
     )
+
+
+class FakeEmbedder:
+    """Double déterministe des embeddings : sac de mots haché, normalisé.
+
+    Deux textes qui partagent des mots ont des vecteurs proches : assez pour
+    tester la recherche vectorielle sans réseau."""
+
+    def __init__(self, model: str = "fake-embedding") -> None:
+        self.model = model
+        self.calls: list[list[str]] = []
+
+    async def embed(self, texts: Sequence[str]) -> list[list[float]]:
+        self.calls.append(list(texts))
+        return [self._vector(text) for text in texts]
+
+    @staticmethod
+    def _vector(text: str) -> list[float]:
+        vector = [0.0] * EMBEDDING_DIMENSIONS
+        for token in tokenize(text) or ["vide"]:
+            digest = hashlib.sha256(token.encode()).digest()
+            vector[int.from_bytes(digest[:4], "big") % EMBEDDING_DIMENSIONS] += 1.0
+        norm = math.sqrt(sum(x * x for x in vector))
+        return [x / norm for x in vector]
+
+
+class FakeReranker:
+    """Reranker scripté : renvoie l'ordre prévu et garde les passages reçus."""
+
+    def __init__(self, order: Sequence[int] | None = None) -> None:
+        self.order = list(order) if order is not None else None
+        self.calls: list[tuple[str, list[str]]] = []
+
+    async def rerank(self, question: str, passages: Sequence[str]) -> list[int]:
+        self.calls.append((question, list(passages)))
+        if self.order is None:
+            return list(reversed(range(len(passages))))
+        return self.order
