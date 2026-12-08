@@ -10,23 +10,30 @@ Documents de référence : `docs/cahier-des-charges-v1.4.pdf`, `docs/catalogue.p
 
 ## Itération en cours
 
-**Itération 5 — Le RAG, et son évaluation.** Corpus de cours, découpage, pgvector et
-BM25 en recherche hybride, reranking, citation de la source sur chaque passage retourné.
-Critère de fin : recall@5 mesuré sur 30 questions, et la comparaison chiffrée entre
-vectoriel seul et hybride. Si l'hybride n'apporte rien, on le saura.
+**Itération 6 — Évaluation continue et coût.** Traçage Langfuse de chaque agent et du
+pipeline RAG (une trace par séance), jeux d'évaluation dans Langfuse, tableau de bord
+des métriques par fiche, coût et latence par séance, plafond dur avec fin de séance
+propre.
+Critère de fin : AC-4, AC-5 et AC-12 affichés en continu, mis à jour à chaque séance.
 
-Le piège : faire du RAG pour sélectionner un exercice. C'est une requête SQL sur
-métadonnées (§9.4, invariant 11). Le RAG ne sert que sur le corpus de cours.
+Le piège : mesurer en moyenne globale. Une moyenne cache exactement la fiche qui
+dysfonctionne.
 
-Hors périmètre : Langfuse, coût et latence par séance (itération 6) ; interface
-(itération 7).
+Les traces partent vers un service tiers : jamais d'identifiant d'élève (nom,
+courriel, `student_id`, sujet du jeton) dans une trace, ses métadonnées ou ses
+étiquettes (invariant 5). La séance n'y figure que sous un pseudonyme. Sans clés
+Langfuse, l'application fonctionne à l'identique, sans traçage.
+
+Hors périmètre : interface (itération 7).
 
 Terminées : itération 1 (jumeau, journal, projection, rejeu) ; itération 2 (Diagnostic,
 40 cas d'évaluation dans `evals/diagnostic/golden.jsonl`, 0 faux positif par fiche) ;
 itération 3 (Tuteur, routage déterministe, séances persistées par checkpointer
 Postgres, AC-7 ; tout ce qui suit le diagnostic s'inscrit en `assisted`) ; itération 4
 (outil SymPy, Source Checker, mode « Comprends cette réponse », AC-10 et AC-14 ; mesure
-dans `evals/source_checker/`, garanties à 0).
+dans `evals/source_checker/`, garanties à 0) ; itération 5 (RAG sur le corpus de cours,
+recall@5 sur 30 questions dans `evals/rag/` : l'hybride n'apporte rien sur le
+vectoriel, le reranking si ; pas encore branché sur un agent).
 
 Mettre cette section à jour à chaque changement d'itération.
 
