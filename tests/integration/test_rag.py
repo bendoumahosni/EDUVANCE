@@ -14,7 +14,7 @@ from eduvance.services.rag.retriever import (
     RetrieverLimits,
     SearchMode,
 )
-from tests.factories import FakeEmbedder, FakeReranker
+from tests.factories import FakeEmbedder, FakeReranker, offline_langfuse
 
 DOC = """# Cours de test
 
@@ -126,3 +126,36 @@ async def test_query_bounds_and_missing_corpus(pool: DictPool) -> None:
         await retriever.search("   ")
     with pytest.raises(RetrievalError, match="reranker"):
         await retriever.search("tangente", mode="rerank")
+
+
+async def test_rag_pipeline_is_traced_step_by_step(pool: DictPool) -> None:
+    from opentelemetry.sdk.trace.export.in_memory_span_exporter import (
+        InMemorySpanExporter,
+    )
+
+    from eduvance.observability.tracing import Tracer
+
+    exporter = InMemorySpanExporter()
+    client = offline_langfuse("pk-lf-rag-test", exporter, [])
+    tracer = Tracer(client, "pk-lf-rag-test")
+    chapter, embedder = _chapter(), FakeEmbedder()
+    await _ingest(pool, chapter, DOC, embedder)
+    retriever = await CourseRetriever.load(
+        pool, embedder, chapter, RetrieverLimits(), FakeReranker(), tracer
+    )
+    try:
+        with tracer.trace("rag.question", tags=["test"]):
+            await retriever.search("dérivée d'un produit", k=2, mode="rerank")
+        tracer.flush()
+        names = [s.name for s in exporter.get_finished_spans()]
+    finally:
+        client.shutdown()
+
+    assert {
+        "rag.question",
+        "rag.search",
+        "rag.vector",
+        "rag.lexical",
+        "rag.fusion",
+        "rag.rerank",
+    } <= set(names)

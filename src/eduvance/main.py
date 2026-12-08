@@ -13,10 +13,12 @@ from eduvance.agents.diagnostic.graph import DiagnosticAgent, DiagnosticLimits
 from eduvance.agents.diagnostic.openai_classifier import OpenAIClassifier
 from eduvance.agents.session.graph import SessionGraph
 from eduvance.agents.tutor.agent import TutorAgent, TutorLimits
-from eduvance.api.routers import diagnostics, events, health, sessions, twin
+from eduvance.api.routers import diagnostics, events, health, metrics, sessions, twin
 from eduvance.config import Settings, get_settings
 from eduvance.db.pool import create_pool
 from eduvance.logging_setup import setup_logging
+from eduvance.observability.budget import BudgetPolicy, PriceTable, parse_prices
+from eduvance.observability.tracing import Tracer, build_tracer
 from eduvance.services.source_checker.checker import (
     SourceChecker,
     SourceCheckerLimits,
@@ -27,7 +29,27 @@ logger = logging.getLogger(__name__)
 Lifespan = Callable[[FastAPI], AbstractAsyncContextManager[None]]
 
 
-def build_classifier(settings: Settings) -> OpenAIClassifier | None:
+def build_settings_tracer(settings: Settings) -> Tracer:
+    return build_tracer(
+        public_key=settings.langfuse_public_key,
+        secret_key=settings.langfuse_secret_key,
+        base_url=settings.langfuse_base_url,
+        environment=settings.langfuse_environment,
+        release=__version__,
+    )
+
+
+def build_budget_policy(settings: Settings) -> BudgetPolicy:
+    """Tarifs et plafond ; refuse un modèle utilisé sans tarif."""
+    prices = PriceTable(parse_prices(settings.model_prices_usd), settings.eur_per_usd)
+    for model in (settings.diagnostic_model, settings.source_checker_model):
+        prices.price(model)  # UnknownModelPriceError : démarrage refusé
+    return BudgetPolicy(prices, settings.session_hard_cap_eur)
+
+
+def build_classifier(
+    settings: Settings, tracer: Tracer | None = None
+) -> OpenAIClassifier | None:
     """Classifieur partagé par les agents, ou None sans clé de modèle."""
     if not settings.openai_api_key:
         logger.warning("OPENAI_API_KEY absente : diagnostic et séances répondront 503.")
@@ -37,11 +59,12 @@ def build_classifier(settings: Settings) -> OpenAIClassifier | None:
         api_key=settings.openai_api_key,
         max_output_tokens=settings.diagnostic_max_output_tokens,
         timeout_seconds=settings.diagnostic_timeout_seconds,
+        callbacks=(tracer or Tracer()).langchain_callbacks(),
     )
 
 
 def build_diagnostic_agent(
-    settings: Settings, classifier: OpenAIClassifier
+    settings: Settings, classifier: OpenAIClassifier, tracer: Tracer | None = None
 ) -> DiagnosticAgent:
     return DiagnosticAgent(
         classifier,
@@ -50,20 +73,26 @@ def build_diagnostic_agent(
             timeout_seconds=settings.diagnostic_timeout_seconds * 2 + 5,
             abstention_threshold=settings.diagnostic_abstention_threshold,
         ),
+        tracer,
     )
 
 
-def build_tutor_agent(settings: Settings, classifier: OpenAIClassifier) -> TutorAgent:
+def build_tutor_agent(
+    settings: Settings, classifier: OpenAIClassifier, tracer: Tracer | None = None
+) -> TutorAgent:
     return TutorAgent(
         classifier,
         TutorLimits(
             timeout_seconds=settings.tutor_timeout_seconds * 2 + 5,
             verdict_threshold=settings.tutor_verdict_threshold,
         ),
+        tracer,
     )
 
 
-def build_source_checker(settings: Settings) -> SourceChecker | None:
+def build_source_checker(
+    settings: Settings, tracer: Tracer | None = None
+) -> SourceChecker | None:
     """Source Checker sur son propre modèle, ou None sans clé de modèle."""
     if not settings.openai_api_key:
         return None
@@ -72,6 +101,7 @@ def build_source_checker(settings: Settings) -> SourceChecker | None:
         api_key=settings.openai_api_key,
         max_output_tokens=settings.source_checker_max_output_tokens,
         timeout_seconds=settings.source_checker_timeout_seconds,
+        callbacks=(tracer or Tracer()).langchain_callbacks(),
     )
     return SourceChecker(
         classifier,
@@ -81,6 +111,7 @@ def build_source_checker(settings: Settings) -> SourceChecker | None:
             max_assertions=settings.source_checker_max_assertions,
         ),
         settings.source_checker_model,
+        tracer,
     )
 
 
@@ -95,23 +126,31 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         checkpointer = AsyncPostgresSaver(pool)
         await checkpointer.setup()
 
-        classifier = build_classifier(settings)
-        checker = build_source_checker(settings)
+        tracer = build_settings_tracer(settings)
+        app.state.tracer = tracer
+        classifier = build_classifier(settings, tracer)
+        checker = build_source_checker(settings, tracer)
         app.state.diagnostic_agent = None
         app.state.session_graph = None
         if classifier is not None and checker is not None:
             await checker.warm_up()
-            diagnostic = build_diagnostic_agent(settings, classifier)
+            diagnostic = build_diagnostic_agent(settings, classifier, tracer)
             app.state.diagnostic_agent = diagnostic
             app.state.session_graph = SessionGraph(
                 diagnostic,
-                build_tutor_agent(settings, classifier),
+                build_tutor_agent(settings, classifier, tracer),
                 checker,
                 checkpointer,
                 settings.diagnostic_model,
+                tracer,
+                build_budget_policy(settings),
             )
         logger.info("Pool Postgres ouvert.")
-        yield
+        try:
+            yield
+        finally:
+            # Envoie les traces en attente avant l'arrêt.
+            tracer.shutdown()
     logger.info("Pool Postgres fermé.")
 
 
@@ -137,6 +176,7 @@ def create_app(lifespan_handler: Lifespan = lifespan) -> FastAPI:
     app.include_router(twin.router)
     app.include_router(diagnostics.router)
     app.include_router(sessions.router)
+    app.include_router(metrics.router)
     return app
 
 

@@ -14,13 +14,19 @@ from langchain_core.messages import BaseMessage
 from langgraph.graph import END, START, StateGraph
 
 from eduvance.agents.classifier import StructuredClassifier
-from eduvance.agents.diagnostic.prompts import build_assertion_messages, build_messages
+from eduvance.agents.diagnostic.prompts import (
+    ASSERTION_PROMPT_VERSION,
+    PROMPT_VERSION,
+    build_assertion_messages,
+    build_messages,
+)
 from eduvance.agents.diagnostic.schemas import (
     Diagnosis,
     build_output_model,
     to_diagnosis,
 )
 from eduvance.catalogue.models import Misconception
+from eduvance.observability.tracing import Tracer, as_output
 
 
 @dataclass(frozen=True, slots=True)
@@ -40,9 +46,15 @@ class DiagnosticState(TypedDict):
 class DiagnosticAgent:
     """Enveloppe typée autour du graphe compilé."""
 
-    def __init__(self, classifier: StructuredClassifier, limits: DiagnosticLimits):
+    def __init__(
+        self,
+        classifier: StructuredClassifier,
+        limits: DiagnosticLimits,
+        tracer: Tracer | None = None,
+    ):
         self._classifier = classifier
         self._limits = limits
+        self._tracer = tracer or Tracer()
         graph = StateGraph(DiagnosticState)
         graph.add_node("diagnose", self._diagnose)
         graph.add_edge(START, "diagnose")
@@ -73,7 +85,15 @@ class DiagnosticAgent:
         messages = build_messages(
             statement=statement, production=production, fiches=fiches
         )
-        return await self._classify(messages, fiches)
+        with self._tracer.observe(
+            "diagnostic",
+            as_type="agent",
+            input={"statement": statement, "production": production},
+            metadata={"prompt": PROMPT_VERSION, "fiches": [f.code for f in fiches]},
+        ) as observation:
+            diagnosis = await self._classify(messages, fiches)
+            observation.update(output=as_output(diagnosis))
+        return diagnosis
 
     async def classify_assertion(
         self,
@@ -92,7 +112,18 @@ class DiagnosticAgent:
         messages = build_assertion_messages(
             statement=statement, assertion=assertion, context=context, fiches=fiches
         )
-        return await self._classify(messages, fiches)
+        with self._tracer.observe(
+            "diagnostic.classify_assertion",
+            as_type="agent",
+            input={"assertion": assertion},
+            metadata={
+                "prompt": ASSERTION_PROMPT_VERSION,
+                "fiches": [f.code for f in fiches],
+            },
+        ) as observation:
+            diagnosis = await self._classify(messages, fiches)
+            observation.update(output=as_output(diagnosis))
+        return diagnosis
 
     async def _classify(
         self, messages: list[BaseMessage], fiches: Sequence[Misconception]

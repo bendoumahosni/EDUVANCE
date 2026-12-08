@@ -11,6 +11,7 @@ from dataclasses import dataclass
 
 from eduvance.agents.classifier import StructuredClassifier
 from eduvance.agents.tutor.prompts import (
+    TUTOR_PROMPT_VERSION,
     build_assessment_messages,
     build_remediation_messages,
 )
@@ -23,6 +24,7 @@ from eduvance.agents.tutor.schemas import (
     to_assessment,
     to_intervention,
 )
+from eduvance.observability.tracing import Tracer, as_output
 
 
 @dataclass(frozen=True, slots=True)
@@ -35,9 +37,15 @@ class TutorLimits:
 
 
 class TutorAgent:
-    def __init__(self, classifier: StructuredClassifier, limits: TutorLimits):
+    def __init__(
+        self,
+        classifier: StructuredClassifier,
+        limits: TutorLimits,
+        tracer: Tracer | None = None,
+    ):
         self._classifier = classifier
         self._limits = limits
+        self._tracer = tracer or Tracer()
 
     async def assess(
         self,
@@ -55,13 +63,21 @@ class TutorAgent:
             question=question,
             answer=answer,
         )
-        output = await asyncio.wait_for(
-            self._classifier(messages, AnswerAssessmentOutput),
-            timeout=self._limits.timeout_seconds,
-        )
-        if not isinstance(output, AnswerAssessmentOutput):
-            raise TutorOutputError("Sortie du verdict invalide.")
-        return to_assessment(output, threshold=self._limits.verdict_threshold)
+        with self._tracer.observe(
+            "tutor.assess",
+            as_type="agent",
+            input={"question": question, "answer": answer},
+            metadata={"prompt": TUTOR_PROMPT_VERSION, "fiche": fiche.get("code")},
+        ) as observation:
+            output = await asyncio.wait_for(
+                self._classifier(messages, AnswerAssessmentOutput),
+                timeout=self._limits.timeout_seconds,
+            )
+            if not isinstance(output, AnswerAssessmentOutput):
+                raise TutorOutputError("Sortie du verdict invalide.")
+            assessment = to_assessment(output, threshold=self._limits.verdict_threshold)
+            observation.update(output=as_output(assessment))
+        return assessment
 
     async def remediate(
         self,
@@ -80,14 +96,22 @@ class TutorAgent:
             answer=answer,
             max_palier=self._limits.max_first_palier,
         )
-        output = await asyncio.wait_for(
-            self._classifier(messages, InterventionOutput),
-            timeout=self._limits.timeout_seconds,
-        )
-        if not isinstance(output, InterventionOutput):
-            raise TutorOutputError("Sortie de l'intervention invalide.")
-        return to_intervention(
-            output,
-            max_palier=self._limits.max_first_palier,
-            max_chars=self._limits.max_message_chars,
-        )
+        with self._tracer.observe(
+            "tutor.remediate",
+            as_type="agent",
+            input={"question": question, "answer": answer},
+            metadata={"prompt": TUTOR_PROMPT_VERSION, "fiche": fiche.get("code")},
+        ) as observation:
+            output = await asyncio.wait_for(
+                self._classifier(messages, InterventionOutput),
+                timeout=self._limits.timeout_seconds,
+            )
+            if not isinstance(output, InterventionOutput):
+                raise TutorOutputError("Sortie de l'intervention invalide.")
+            intervention = to_intervention(
+                output,
+                max_palier=self._limits.max_first_palier,
+                max_chars=self._limits.max_message_chars,
+            )
+            observation.update(output=as_output(intervention))
+        return intervention

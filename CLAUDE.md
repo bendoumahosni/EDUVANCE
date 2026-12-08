@@ -24,6 +24,11 @@ courriel, `student_id`, sujet du jeton) dans une trace, ses métadonnées ou ses
 étiquettes (invariant 5). La séance n'y figure que sous un pseudonyme. Sans clés
 Langfuse, l'application fonctionne à l'identique, sans traçage.
 
+Fait : traçage par agent et RAG ; compteur de coût avec réserve du pire cas
+(`observability/budget.py`) et fin de séance propre au plafond ; usage cumulé en
+table `sessions` ; `GET /metrics/acceptance` (journal + `sessions`, AC-4 par
+fiche) ; scores Langfuse à chaque tour ; datasets via `evals/langfuse_datasets.py`.
+
 Hors périmètre : interface (itération 7).
 
 Terminées : itération 1 (jumeau, journal, projection, rejeu) ; itération 2 (Diagnostic,

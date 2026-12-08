@@ -21,7 +21,9 @@ Mode « Comprends cette réponse » (understand_answer), cahier §8 :
 """
 
 import asyncio
-from dataclasses import dataclass
+import time
+from contextlib import nullcontext
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from typing import Any
 
@@ -45,6 +47,14 @@ from eduvance.agents.session.state import AssertionReview, PlannedEvent, Session
 from eduvance.agents.tutor.agent import TutorAgent
 from eduvance.agents.tutor.prompts import TUTOR_PROMPT_VERSION
 from eduvance.catalogue.models import Misconception
+from eduvance.observability.budget import (
+    BudgetExceededError,
+    BudgetPolicy,
+    Usage,
+    metered,
+)
+from eduvance.observability.session_scores import report_turn
+from eduvance.observability.tracing import Tracer
 
 # Contenu pédagogique adressé à l'élève quand la séance se ferme sans remédiation.
 REPLY_UNCLASSIFIED = (
@@ -59,6 +69,23 @@ REPLY_UNCLEAR = (
     "Je n'arrive pas à trancher avec ta réponse. On reprendra ce point sur un "
     "autre exercice."
 )
+REPLY_SESSION_END = "On s'arrête ici pour cette séance."
+
+
+def budget_synthesis(values: dict[str, Any]) -> str:
+    """Synthèse de fin de séance, à partir de ce que l'état contient déjà."""
+    parts = [REPLY_SESSION_END]
+    fiche = values.get("fiche")
+    if fiche:
+        parts.append(
+            f"Piste en cours : « {fiche['title']} ». Garde ta production et "
+            "reprends-la dans une prochaine séance."
+        )
+    elif values.get("review"):
+        parts.append(review_text.summary(values["review"]))
+    else:
+        parts.append("Reprends cet exercice dans une prochaine séance.")
+    return " ".join(parts)
 
 
 def _now() -> str:
@@ -73,6 +100,10 @@ class SessionTurn:
     reply: str
     planned_events: list[PlannedEvent]
     review: list[AssertionReview] | None = None  # mode 2 seulement
+    # Exploitation seulement, jamais montrés à l'élève (cahier §11.6).
+    usage: Usage = Usage()
+    latency_ms: int = 0
+    budget_exhausted: bool = False
 
 
 class SessionGraph:
@@ -83,7 +114,12 @@ class SessionGraph:
         checker: ContentChecker,
         checkpointer: BaseCheckpointSaver[Any],
         model_name: str,
+        tracer: Tracer | None = None,
+        budget: BudgetPolicy | None = None,
     ) -> None:
+        self._tracer = tracer or Tracer()
+        # Sans politique : pas de compteur (tests, outils hors séance).
+        self._budget = budget
         self._diagnostic = diagnostic
         self._tutor = tutor
         self._checker = checker
@@ -151,14 +187,109 @@ class SessionGraph:
             "fiches": [f.model_dump() for f in fiches],
             "planned_events": [],
         }
-        result = await self._graph.ainvoke(state, self._config(session_id))
-        return self._turn(result)
-
-    async def answer(self, session_id: str, answer: str) -> SessionTurn:
-        result = await self._graph.ainvoke(
-            Command(resume=answer), self._config(session_id)
+        return await self._run_turn(
+            "session.start",
+            session_id,
+            mode=mode,
+            graph_input=state,
+            trace_input={"statement": statement, "production": production},
+            spent_before_eur=0.0,
+            known_events=set(),
         )
-        return self._turn(result)
+
+    async def answer(
+        self, session_id: str, answer: str, *, spent_eur: float = 0.0
+    ) -> SessionTurn:
+        """Reprend la séance. `spent_eur` : coût des tours précédents (en base)."""
+        snapshot = await self._graph.aget_state(self._config(session_id))
+        values = snapshot.values
+        return await self._run_turn(
+            "session.answer",
+            session_id,
+            mode=str(values.get("mode", "unknown")),
+            graph_input=Command(resume=answer),
+            trace_input={"answer": answer},
+            spent_before_eur=spent_eur,
+            known_events={e["key"] for e in values.get("planned_events", [])},
+        )
+
+    async def _run_turn(
+        self,
+        name: str,
+        session_id: str,
+        *,
+        mode: str,
+        graph_input: Any,
+        trace_input: dict[str, str],
+        spent_before_eur: float,
+        known_events: set[str],
+    ) -> SessionTurn:
+        """Un tour : trace, compteur de coût, plafond dur, scores."""
+        budget = self._budget.turn(spent_before_eur) if self._budget else None
+        started = time.perf_counter()
+        # Une trace par tour ; la séance n'y figure que sous pseudonyme.
+        with self._tracer.trace(
+            name,
+            session_id=session_id,
+            tags=[mode],
+            metadata={"mode": mode},
+            input=trace_input,
+        ) as trace:
+            if budget is not None and budget.exhausted:
+                turn = await self._budget_closing(session_id)
+            else:
+                try:
+                    with metered(budget) if budget is not None else nullcontext():
+                        result = await self._graph.ainvoke(
+                            graph_input, self._config(session_id)
+                        )
+                    turn = self._turn(result)
+                except BudgetExceededError:
+                    turn = await self._budget_closing(session_id)
+            turn = replace(
+                turn,
+                usage=budget.usage() if budget is not None else Usage(),
+                latency_ms=round((time.perf_counter() - started) * 1000),
+            )
+            trace.update(output=self._trace_output(turn))
+            report_turn(
+                self._tracer,
+                session_id=session_id,
+                planned_events=[
+                    e for e in turn.planned_events if e["key"] not in known_events
+                ],
+                usage=turn.usage,
+                latency_ms=turn.latency_ms,
+                session_cost_eur=spent_before_eur + turn.usage.cost_eur,
+                budget_exhausted=turn.budget_exhausted,
+                first_turn=not known_events and name == "session.start",
+            )
+        return turn
+
+    async def _budget_closing(self, session_id: str) -> SessionTurn:
+        """Plafond atteint : la séance se termine proprement, avec une synthèse
+        construite par le code (aucun appel de modèle). Le coût n'est jamais
+        mentionné à l'élève (cahier §11.6)."""
+        snapshot = await self._graph.aget_state(self._config(session_id))
+        values = snapshot.values if snapshot else {}
+        return SessionTurn(
+            awaiting_answer=False,
+            reply=budget_synthesis(values),
+            planned_events=[],
+            budget_exhausted=True,
+        )
+
+    @staticmethod
+    def _trace_output(turn: SessionTurn) -> dict[str, Any]:
+        return {
+            "awaiting_answer": turn.awaiting_answer,
+            "reply": turn.reply,
+            "events": [
+                {"kind": e["kind"], "outcome": e["outcome"]}
+                for e in turn.planned_events
+            ],
+            "budget_exhausted": turn.budget_exhausted,
+        }
 
     async def is_awaiting_answer(self, session_id: str) -> bool:
         snapshot = await self._graph.aget_state(self._config(session_id))

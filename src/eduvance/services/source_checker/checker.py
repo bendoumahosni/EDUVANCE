@@ -20,6 +20,7 @@ from dataclasses import dataclass
 
 from eduvance.agents.classifier import StructuredClassifier
 from eduvance.agents.session.state import AssertionReview
+from eduvance.observability.tracing import Tracer, as_output
 from eduvance.services.source_checker.prompts import (
     EXTRACTION_PROMPT_VERSION,
     build_extraction_messages,
@@ -137,9 +138,11 @@ class SourceChecker:
         classifier: StructuredClassifier,
         limits: SourceCheckerLimits,
         model_name: str,
+        tracer: Tracer | None = None,
     ) -> None:
         self._classifier = classifier
         self._limits = limits
+        self._tracer = tracer or Tracer()
         self.source = f"source_checker/{EXTRACTION_PROMPT_VERSION}/{model_name}"
 
     async def warm_up(self) -> None:
@@ -149,10 +152,22 @@ class SourceChecker:
     async def check(self, *, statement: str, content: str) -> list[AssertionReview]:
         """Assertions du contenu et leur verdict. Ne reçoit que des
         mathématiques : aucun identifiant d'élève ne peut atteindre le modèle."""
-        extracted = await self._extract(statement, content)
-        reviews = []
-        for index, assertion in enumerate(extracted):
-            reviews.append(await self._verify(index, assertion, content))
+        with self._tracer.observe(
+            "source_checker",
+            as_type="chain",
+            input={"statement": statement, "content": content},
+            metadata={"prompt": EXTRACTION_PROMPT_VERSION},
+        ) as observation:
+            extracted = await self._extract(statement, content)
+            reviews = []
+            for index, assertion in enumerate(extracted):
+                reviews.append(await self._verify(index, assertion, content))
+            observation.update(
+                output=[
+                    {"kind": r["kind"], "path": r["path"], "verdict": r["verdict"]}
+                    for r in reviews
+                ]
+            )
         return reviews
 
     async def _extract(self, statement: str, content: str) -> list[ExtractedAssertion]:
@@ -216,9 +231,16 @@ class SourceChecker:
                 reason=_MISSING,
             )
         try:
-            check = await asyncio.wait_for(
-                asyncio.to_thread(task), timeout=self._limits.symbolic_timeout_seconds
-            )
+            with self._tracer.observe(
+                f"sympy.{assertion.kind}",
+                as_type="tool",
+                input=assertion.model_dump(exclude={"quote"}),
+            ) as observation:
+                check = await asyncio.wait_for(
+                    asyncio.to_thread(task),
+                    timeout=self._limits.symbolic_timeout_seconds,
+                )
+                observation.update(output=as_output(check))
         except TimeoutError:
             return _review(
                 index,

@@ -7,10 +7,11 @@ retourné porte sa source : document, section et ancre, pour être cité.
 import asyncio
 from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Literal, Protocol
+from typing import Any, Literal, Protocol
 
 from eduvance.db.pool import DictPool
 from eduvance.db.repositories.course_chunks import CourseChunkRepository, StoredChunk
+from eduvance.observability.tracing import Tracer
 from eduvance.services.rag.embeddings import Embedder
 from eduvance.services.rag.lexical import BM25Index
 
@@ -62,6 +63,11 @@ class Passage:
     score: float
 
 
+def _top(ranking: Sequence[tuple[str, float]], n: int = 10) -> list[dict[str, Any]]:
+    """Résumé tracé d'un classement : identifiants et scores, pas les textes."""
+    return [{"chunk": cid, "score": round(score, 4)} for cid, score in ranking[:n]]
+
+
 def _indexed_text(chunk: StoredChunk) -> str:
     return f"{chunk.document_title} — {chunk.section_title}\n\n{chunk.content}"
 
@@ -89,7 +95,9 @@ class CourseRetriever:
         chunks: Sequence[StoredChunk],
         limits: RetrieverLimits,
         reranker: Reranker | None = None,
+        tracer: Tracer | None = None,
     ) -> None:
+        self._tracer = tracer or Tracer()
         self._pool = pool
         self._embedder = embedder
         self._chapter = chapter
@@ -107,12 +115,13 @@ class CourseRetriever:
         chapter: str,
         limits: RetrieverLimits,
         reranker: Reranker | None = None,
+        tracer: Tracer | None = None,
     ) -> "CourseRetriever":
         async with pool.connection() as conn:
             chunks = await CourseChunkRepository(conn).list_chunks(chapter)
         if not chunks:
             raise RetrievalError(f"Corpus « {chapter} » vide : lancer l'ingestion.")
-        return cls(pool, embedder, chapter, chunks, limits, reranker)
+        return cls(pool, embedder, chapter, chunks, limits, reranker, tracer)
 
     def __len__(self) -> int:
         return len(self._order)
@@ -129,13 +138,28 @@ class CourseRetriever:
             raise RetrievalError("Question trop longue.")
         if mode == "rerank" and self._reranker is None:
             raise RetrievalError("Aucun reranker configuré.")
-        try:
-            ranked = await asyncio.wait_for(
-                self._rank(question, mode), timeout=self._limits.timeout_seconds
+        with self._tracer.observe(
+            "rag.search",
+            as_type="retriever",
+            input={"question": question, "mode": mode, "k": k},
+            metadata={"chapter": self._chapter, "embedding": self._embedder.model},
+        ) as observation:
+            try:
+                ranked = await asyncio.wait_for(
+                    self._rank(question, mode), timeout=self._limits.timeout_seconds
+                )
+            except TimeoutError as exc:
+                raise RetrievalError("Recherche hors délai.") from exc
+            passages = [
+                self._passage(cid, i, s) for i, (cid, s) in enumerate(ranked[:k], 1)
+            ]
+            observation.update(
+                output=[
+                    {"rank": p.rank, "source": p.citation.ref, "score": p.score}
+                    for p in passages
+                ]
             )
-        except TimeoutError as exc:
-            raise RetrievalError("Recherche hors délai.") from exc
-        return [self._passage(cid, i, s) for i, (cid, s) in enumerate(ranked[:k], 1)]
+        return passages
 
     async def _rank(self, question: str, mode: SearchMode) -> list[tuple[str, float]]:
         depth = self._limits.candidates
@@ -144,34 +168,46 @@ class CourseRetriever:
         vector = await self._vector_ranking(question, depth)
         if mode == "vector":
             return vector
-        fused = reciprocal_rank_fusion(
-            [
-                [cid for cid, _ in vector],
-                [cid for cid, _ in self._lexical_ranking(question, depth)],
-            ]
-        )
+        lexical = self._lexical_ranking(question, depth)
+        with self._tracer.observe("rag.fusion", input={"method": "rrf"}) as step:
+            fused = reciprocal_rank_fusion(
+                [[cid for cid, _ in vector], [cid for cid, _ in lexical]]
+            )
+            step.update(output=_top(fused))
         if mode == "hybrid":
             return fused
         return await self._reranked(question, fused)
 
     def _lexical_ranking(self, question: str, depth: int) -> list[tuple[str, float]]:
-        return [
-            (self._order[hit.index], hit.score)
-            for hit in self._lexical.search(question, depth)
-        ]
+        with self._tracer.observe(
+            "rag.lexical", as_type="retriever", input={"method": "bm25"}
+        ) as step:
+            ranking = [
+                (self._order[hit.index], hit.score)
+                for hit in self._lexical.search(question, depth)
+            ]
+            step.update(output=_top(ranking))
+        return ranking
 
     async def _vector_ranking(
         self, question: str, depth: int
     ) -> list[tuple[str, float]]:
-        [embedding] = await self._embedder.embed([question])
-        async with self._pool.connection() as conn:
-            hits = await CourseChunkRepository(conn).nearest(
-                self._chapter, embedding, self._embedder.model, depth
-            )
-        # Similarité cosinus = 1 - distance : plus grand est meilleur, comme BM25.
-        return [
-            (h.chunk_id, 1.0 - h.distance) for h in hits if h.chunk_id in self._chunks
-        ]
+        with self._tracer.observe(
+            "rag.vector", as_type="retriever", input={"method": "pgvector-cosine"}
+        ) as step:
+            [embedding] = await self._embedder.embed([question])
+            async with self._pool.connection() as conn:
+                hits = await CourseChunkRepository(conn).nearest(
+                    self._chapter, embedding, self._embedder.model, depth
+                )
+            # Similarité cosinus = 1 - distance : plus grand est meilleur.
+            ranking = [
+                (h.chunk_id, 1.0 - h.distance)
+                for h in hits
+                if h.chunk_id in self._chunks
+            ]
+            step.update(output=_top(ranking))
+        return ranking
 
     async def _reranked(
         self, question: str, fused: list[tuple[str, float]]
@@ -179,8 +215,12 @@ class CourseRetriever:
         assert self._reranker is not None  # vérifié dans search()
         head = fused[: self._limits.rerank_candidates]
         texts = [_indexed_text(self._chunks[cid]) for cid, _ in head]
-        order = await self._reranker.rerank(question, texts)
-        reranked = [head[i] for i in order]
+        with self._tracer.observe(
+            "rag.rerank", as_type="chain", input={"candidates": _top(head)}
+        ) as step:
+            order = await self._reranker.rerank(question, texts)
+            reranked = [head[i] for i in order]
+            step.update(output=[cid for cid, _ in reranked])
         # Score = rang inversé : le reranker ne fournit pas d'échelle comparable.
         count = len(reranked)
         rescored = [(cid, float(count - i)) for i, (cid, _) in enumerate(reranked)]

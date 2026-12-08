@@ -13,6 +13,8 @@ from eduvance.agents.diagnostic.graph import DiagnosticAgent, DiagnosticLimits
 from eduvance.agents.session.graph import SessionGraph
 from eduvance.agents.tutor.agent import TutorAgent, TutorLimits
 from eduvance.catalogue.models import Misconception
+from eduvance.observability.budget import BudgetPolicy, charge
+from eduvance.observability.tracing import Tracer
 from eduvance.services.rag.embeddings import EMBEDDING_DIMENSIONS
 from eduvance.services.rag.lexical import tokenize
 from eduvance.services.source_checker.checker import SourceChecker, SourceCheckerLimits
@@ -137,6 +139,32 @@ class ScriptedClassifier:
         return "\n".join(str(m.content) for _, call in self.calls for m in call)
 
 
+class MeteredClassifier(ScriptedClassifier):
+    """Comme ScriptedClassifier, mais chaque appel passe par le compteur de
+    coût, avec une consommation fixe : `tokens` (entrée, sortie)."""
+
+    def __init__(
+        self,
+        responses: dict[str, dict[str, Any]],
+        *,
+        model: str = "fake-model",
+        max_output_tokens: int = 1000,
+        tokens: tuple[int, int] = (1000, 200),
+    ) -> None:
+        super().__init__(responses)
+        self.model = model
+        self.max_output_tokens = max_output_tokens
+        self.tokens = tokens
+
+    async def __call__(self, messages: Any, schema: Any) -> Any:
+        async def call() -> tuple[Any, tuple[int, int] | None]:
+            result = await ScriptedClassifier.__call__(self, messages, schema)
+            return result, self.tokens
+
+        chars = sum(len(str(m.content)) for m in messages)
+        return await charge(self.model, chars, self.max_output_tokens, call)
+
+
 def session_script(
     *,
     label: str,
@@ -203,11 +231,15 @@ def build_session_graph(
     checkpointer: BaseCheckpointSaver[Any],
     *,
     max_assertions: int = 6,
+    tracer: Tracer | None = None,
+    budget: BudgetPolicy | None = None,
 ) -> SessionGraph:
     """Graphe de séance complet sur un modèle factice ; SymPy est le vrai."""
     return SessionGraph(
-        DiagnosticAgent(classifier, DiagnosticLimits(5, 0.5)),
-        TutorAgent(classifier, TutorLimits(timeout_seconds=5, verdict_threshold=0.6)),
+        DiagnosticAgent(classifier, DiagnosticLimits(5, 0.5), tracer),
+        TutorAgent(
+            classifier, TutorLimits(timeout_seconds=5, verdict_threshold=0.6), tracer
+        ),
         SourceChecker(
             classifier,
             SourceCheckerLimits(
@@ -216,9 +248,12 @@ def build_session_graph(
                 max_assertions=max_assertions,
             ),
             "fake-model",
+            tracer,
         ),
         checkpointer,
         "fake-model",
+        tracer,
+        budget,
     )
 
 
@@ -258,3 +293,29 @@ class FakeReranker:
         if self.order is None:
             return list(reversed(range(len(passages))))
         return self.order
+
+
+def offline_langfuse(public_key: str, span_exporter: Any, requests: list[Any]) -> Any:
+    """Vrai client Langfuse, sans réseau : spans en mémoire, HTTP capté.
+
+    Les scores partent en HTTP (pas en OpenTelemetry) : un transport factice les
+    capture dans `requests` et répond aussitôt, au lieu d'attendre un hôte absent.
+    Any : types du SDK Langfuse et d'OpenTelemetry, importés paresseusement.
+    """
+    import httpx
+    from langfuse import Langfuse
+
+    from eduvance.observability.tracing import redact
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        requests.append(request)
+        return httpx.Response(207, json={"successes": [], "errors": []})
+
+    return Langfuse(
+        public_key=public_key,
+        secret_key="sk-lf-offline",
+        base_url="http://127.0.0.1:9",  # jamais joint
+        span_exporter=span_exporter,
+        httpx_client=httpx.Client(transport=httpx.MockTransport(handler)),
+        mask=lambda *, data, **_: redact(data),
+    )
