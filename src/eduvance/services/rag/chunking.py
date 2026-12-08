@@ -121,14 +121,21 @@ def parse_document(
     return chunks
 
 
+# La banque d'exercices vit dans le corpus mais n'est pas vectorisée : un
+# exercice se choisit par SQL (invariant 11), et sa réponse attendue ne doit
+# jamais remonter dans une explication. Voir `services/exercises/bank.py`.
+SKIPPED_DOCUMENTS = frozenset({"readme", "exercices"})
+
+
 def read_corpus(directory: Path, *, chapter: str) -> list[Chunk]:
-    """Tous les documents `*.md` d'un dossier ; le nom du fichier est le document."""
+    """Les documents de cours `*.md` d'un dossier ; le nom du fichier est le
+    document. README et banque d'exercices sont écartés."""
     paths = sorted(directory.glob("*.md"))
     if not paths:
         raise CorpusFormatError(f"Aucun document .md dans {directory}.")
     chunks: list[Chunk] = []
     for path in paths:
-        if path.name.lower() == "readme.md":
+        if path.stem.lower() in SKIPPED_DOCUMENTS:
             continue
         chunks.extend(
             parse_document(

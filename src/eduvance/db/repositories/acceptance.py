@@ -18,6 +18,13 @@ class DiscriminationCount:
 
 
 @dataclass(frozen=True, slots=True)
+class DisputeCount:
+    misconception: str
+    attributed: int
+    disputed: int
+
+
+@dataclass(frozen=True, slots=True)
 class DiagnosisCount:
     total: int
     unclassified: int
@@ -66,6 +73,26 @@ class AcceptanceRepository:
             {"since": since},
         )
         return [DiscriminationCount(**row) for row in await cur.fetchall()]
+
+    async def disputes(self, since: datetime | None) -> list[DisputeCount]:
+        """Par fiche : diagnostics qui l'attribuent, et contestations de l'élève
+        portant sur une preuve qui la cite (AC-6)."""
+        cur = await self._conn.execute(
+            """
+            SELECT misconception,
+                   count(*) FILTER (WHERE payload ? 'diagnosis'
+                                    AND payload->>'status' = 'hypothesis')
+                       AS attributed,
+                   count(*) FILTER (WHERE kind = 'dispute') AS disputed
+            FROM events
+            WHERE misconception IS NOT NULL
+              AND (%(since)s::timestamptz IS NULL OR occurred_at >= %(since)s)
+            GROUP BY 1
+            ORDER BY 1
+            """,
+            {"since": since},
+        )
+        return [DisputeCount(**row) for row in await cur.fetchall()]
 
     async def diagnoses(self, since: datetime | None) -> DiagnosisCount:
         """Diagnostics inscrits ; sans fiche = abstention (`unclassified`)."""

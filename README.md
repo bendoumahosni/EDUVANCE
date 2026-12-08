@@ -93,3 +93,44 @@ Trois datasets (`eduvance/diagnostic-golden`, `eduvance/source-checker-golden`,
 `eduvance/rag-questions`) avec des identifiants d'items stables : relancer met à
 jour au lieu de dupliquer. Les fichiers JSONL du dépôt restent la référence ; un
 cas contenant un courriel ou un UUID bloque tout l'envoi.
+
+## Interface et parcours (itération 7)
+
+Interface React dans `web/` (Vite + TypeScript, KaTeX, oidc-client-ts). Les trois
+modes, la consultation du jumeau (maîtrise estimée et confiance, deux indicateurs
+distincts) et la contestation « ce n'est pas ce que j'ai fait ». Aucun coût n'est
+jamais affiché.
+
+```bash
+cd web
+cp .env.example .env.local     # autorité OIDC et client public
+npm ci
+npm run dev                    # http://localhost:5173, l'API (port 8000) est relayée
+npm test && npm run typecheck
+npm run build                  # web/dist, servi par l'API sous /app
+```
+
+Un seul service côté serveur : si `web/dist` existe (`WEB_DIST` pour un autre
+chemin), l'API sert l'interface sous `/app/`. L'image Docker construit l'interface
+dans une première étape. Le build utilise des chemins relatifs : il fonctionne
+aussi derrière un préfixe (`/api/app/` derrière Caddy).
+
+**Client Keycloak** (realm `eduvance`), à créer une fois :
+
+- Client `eduvance-web`, *public* (pas de secret), flux standard seulement, PKCE `S256`.
+- URI de redirection : `http://localhost:5173/*` et `http://localhost:8000/app/*`
+  (plus l'adresse publique en production) ; origines web identiques.
+- Mappeur *Audience* vers `eduvance`, sans quoi l'API refuse le jeton (`OIDC_AUDIENCE`).
+- Un compte par élève : l'identifiant Keycloak (`sub`, un UUID) est l'identifiant
+  de l'élève dans le jumeau. Aucun nom ne quitte Keycloak.
+
+**Flux SSE** : `POST /sessions/stream` et `POST /sessions/{id}/answer/stream`
+renvoient `text/event-stream` : un `progress` par étape au moment où elle commence
+(« Je lis ta production… »), puis `turn` (la même charge que la forme JSON) ou
+`error` (`status`, `detail`). Un tour commencé va au bout même si le navigateur se
+déconnecte ; l'arrêt du serveur attend les tours en cours.
+
+**Mode « Apprends-moi »** : `GET /notions` liste les notions qui ont des exercices.
+La banque d'exercices originale est `data/corpus/derivabilite/exercices.md`,
+synchronisée par la commande d'ingestion du RAG (elle n'est pas vectorisée) ;
+l'exercice est choisi par SQL, l'explication est fondée sur le corpus de cours.

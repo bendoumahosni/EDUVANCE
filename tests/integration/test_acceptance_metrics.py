@@ -5,7 +5,7 @@ De vraies séances passent par l'API ; l'endpoint relit le journal et la table
 """
 
 import uuid
-from datetime import UTC, datetime
+from datetime import datetime
 from typing import Any
 
 import httpx
@@ -30,6 +30,7 @@ GOOD, BAD = "TST-711", "TST-712"
 PRICES = PriceTable({"fake-model": ModelPrice(1.0, 10.0)}, eur_per_usd=1.0)
 THRESHOLDS = AcceptanceThresholds(
     max_false_positive_rate=0.15,
+    max_dispute_rate=0.20,
     min_unclassified_rate=0.10,
     max_unclassified_rate=0.40,
     target_cost_eur=0.112,
@@ -88,10 +89,24 @@ def _fiche(report: dict[str, Any], code: str) -> dict[str, Any]:
     return fiche
 
 
+async def _db_now(pool: DictPool) -> datetime:
+    """Heure de la base : `created_at` y est horodaté, et l'horloge du conteneur
+    peut devancer celle de l'hôte de quelques millisecondes."""
+    async with pool.connection() as conn:
+        cur = await conn.execute("SELECT clock_timestamp() AS now")
+        row = await cur.fetchone()
+    assert row is not None
+    now: datetime = row["now"]
+    return now
+
+
 async def test_acceptance_is_computed_per_fiche_and_updated_each_session(
-    metrics_app: FastAPI, client: httpx.AsyncClient, as_principal: AsPrincipal
+    metrics_app: FastAPI,
+    client: httpx.AsyncClient,
+    as_principal: AsPrincipal,
+    pool: DictPool,
 ) -> None:
-    since = datetime.now(UTC)
+    since = await _db_now(pool)
     as_principal("service", roles.TWIN_WRITER, roles.ADMIN)
 
     empty = await _report(client, since)

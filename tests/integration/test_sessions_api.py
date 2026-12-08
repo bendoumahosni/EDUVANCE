@@ -89,6 +89,8 @@ async def test_full_session_and_tutor_never_moves_mastery(
         "status": "awaiting_answer",
         "message": f"Question discriminante {CODE}",
         "review": None,  # verdicts par passage : mode 2 seulement
+        "exercise": None,  # mode 3 seulement
+        "citations": None,
     }
 
     before = await _notion(client, student)

@@ -1,4 +1,5 @@
-"""Critères d'acceptation suivis en continu (cahier §15) : AC-4, AC-5, AC-12, AC-13.
+"""Critères d'acceptation suivis en continu (cahier §15) : AC-4, AC-5, AC-6,
+AC-12, AC-13.
 
 Source de vérité : le journal et la table `sessions`, recalculés à chaque
 lecture, donc à jour dès la séance suivante. Les scores Langfuse en sont
@@ -19,6 +20,7 @@ from eduvance.db.pool import DictPool
 from eduvance.db.repositories.acceptance import (
     AcceptanceRepository,
     DiscriminationCount,
+    DisputeCount,
 )
 from eduvance.db.repositories.misconceptions import MisconceptionRepository
 
@@ -28,6 +30,7 @@ Status = Literal["ok", "failing", "insufficient_data"]
 @dataclass(frozen=True, slots=True)
 class AcceptanceThresholds:
     max_false_positive_rate: float  # AC-4
+    max_dispute_rate: float  # AC-6 : alerte au-delà
     min_unclassified_rate: float  # AC-5
     max_unclassified_rate: float
     target_cost_eur: float  # AC-12
@@ -48,6 +51,23 @@ class Ac4(BaseModel):
     threshold: float
     status: Status
     fiches: list[FicheFalsePositives]
+
+
+class FicheDisputes(BaseModel):
+    misconception: str
+    attributed: int
+    disputed: int
+    dispute_rate: float | None
+    status: Status
+
+
+class Ac6(BaseModel):
+    """Taux de contestation par fiche : indicateur de qualité du diagnostic
+    (cahier §4.2), « failing » vaut alerte."""
+
+    threshold: float
+    status: Status
+    fiches: list[FicheDisputes]
 
 
 class Ac5(BaseModel):
@@ -84,6 +104,7 @@ class AcceptanceReport(BaseModel):
     ac5: Ac5
     ac12: Ac12
     ac13: Ac13
+    ac6: Ac6
 
 
 def _overall(statuses: list[Status]) -> Status:
@@ -108,10 +129,12 @@ class AcceptanceMetrics:
                 since, target_eur=self._t.target_cost_eur, cap_eur=self._t.hard_cap_eur
             )
             latency = await repo.first_reply_latency(since)
+            disputes = await repo.disputes(since)
             active = [f.code for f in await MisconceptionRepository(conn).list_active()]
         return AcceptanceReport(
             since=since,
             ac4=self._ac4(active, {d.misconception: d for d in discriminations}),
+            ac6=self._ac6(active, {d.misconception: d for d in disputes}),
             ac5=self._ac5(diagnoses.total, diagnoses.unclassified),
             ac12=Ac12(
                 sessions=costs.sessions,
@@ -161,6 +184,32 @@ class AcceptanceMetrics:
             )
         return Ac4(
             threshold=self._t.max_false_positive_rate,
+            status=_overall([f.status for f in fiches]),
+            fiches=fiches,
+        )
+
+    def _ac6(self, active: list[str], counts: dict[str, DisputeCount]) -> Ac6:
+        fiches: list[FicheDisputes] = []
+        for code in [*active, *sorted(set(counts) - set(active))]:
+            count = counts.get(code, DisputeCount(code, 0, 0))
+            rate = count.disputed / count.attributed if count.attributed else None
+            if count.attributed < self._t.min_sample or rate is None:
+                status: Status = "insufficient_data"
+            elif rate <= self._t.max_dispute_rate:
+                status = "ok"
+            else:
+                status = "failing"
+            fiches.append(
+                FicheDisputes(
+                    misconception=code,
+                    attributed=count.attributed,
+                    disputed=count.disputed,
+                    dispute_rate=rate,
+                    status=status,
+                )
+            )
+        return Ac6(
+            threshold=self._t.max_dispute_rate,
             status=_overall([f.status for f in fiches]),
             fiches=fiches,
         )

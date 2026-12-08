@@ -89,3 +89,30 @@ class EventRepository:
                 (student_id, notion_id),
             )
         return [_to_event(row) for row in await cur.fetchall()]
+
+    async def learning_history(
+        self, student_id: UUID, notion_id: str
+    ) -> tuple[list[str], list[str]]:
+        """Ce que le mode « Apprends-moi » a déjà tenté pour cet élève sur cette
+        notion : sections du cours expliquées et exercices proposés. Lu dans le
+        journal seul, donc rejouable."""
+        cur = await self._conn.execute(
+            """
+            SELECT payload->'explained_sections' AS sections,
+                   payload->>'exercise_id' AS exercise_id
+            FROM events
+            WHERE student_id = %s AND notion_id = %s
+              AND payload->>'mode' = 'learn_notion'
+            ORDER BY occurred_at, seq
+            """,
+            (student_id, notion_id),
+        )
+        sections: list[str] = []
+        exercises: list[str] = []
+        for row in await cur.fetchall():
+            for ref in row["sections"] or []:
+                if ref not in sections:
+                    sections.append(str(ref))
+            if row["exercise_id"] and row["exercise_id"] not in exercises:
+                exercises.append(row["exercise_id"])
+        return sections, exercises

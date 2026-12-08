@@ -22,10 +22,15 @@ provisoires.
 Le piège : afficher un score unique parce que c'est plus joli. Maîtrise et confiance,
 deux indicateurs, toujours (invariant 8).
 
-État de départ : les modes 1 et 2 existent côté API ; le mode 3 (« Apprends-moi ») n'a
-encore ni graphe ni sélection d'exercice. La projection compte déjà les `dispute`.
-L'interface vit dans le même dépôt (un seul service côté serveur) et ne montre jamais
-le coût à l'élève (invariant 12).
+État : les trois modes tournent côté API et dans l'interface (`web/`, servie par
+l'API sous `/app`), en flux SSE. Mode 3 : banque d'exercices originale
+(`data/corpus/derivabilite/exercices.md`, table `exercises`, choix par SQL),
+explication du Tuteur fondée sur le RAG (abstention si non fondée), indices gradués
+sans fuite de la réponse, vérification par SymPy, tout inscrit en `assisted`.
+Jumeau : `GET /twin/{id}/evidence`, `POST /twin/{id}/disputes` (baisse la confiance,
+pas l'estimation ; question supplémentaire), AC-6 dans `/metrics/acceptance`.
+Reste pour le critère de fin : client Keycloak `eduvance-web`, comptes des élèves
+d'Ali, pilote. L'interface ne montre jamais le coût à l'élève (invariant 12).
 
 Hors périmètre : bascule vers les quinze fiches validées (itération 8).
 
@@ -52,6 +57,7 @@ mypy src                     # typage (bloquant en CI)
 pytest -q                    # tests
 alembic upgrade head         # migrations
 docker compose up -d         # pile locale
+cd web && npm ci && npm test && npm run build   # interface (servie sous /app)
 ```
 
 Lancer `ruff check`, `mypy` et `pytest` avant de proposer un commit. La CI échoue sinon.
@@ -65,6 +71,7 @@ Lancer `ruff check`, `mypy` et `pytest` avant de proposer un commit. La CI écho
 - `src/eduvance/services/` — Knowledge Engine, Exercise Engine, Source Checker, RAG
 - `migrations/versions/` — Alembic
 - `tests/unit/`, `tests/integration/`
+- `web/` — interface React (Vite, TypeScript), tests `web/src/*.test.ts`
 
 Un seul service, un seul dépôt. La séparation se fait par modules, pas par réseau.
 

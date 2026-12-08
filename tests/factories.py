@@ -233,6 +233,8 @@ def build_session_graph(
     max_assertions: int = 6,
     tracer: Tracer | None = None,
     budget: BudgetPolicy | None = None,
+    course: Any = None,
+    exercises: Any = None,
 ) -> SessionGraph:
     """Graphe de séance complet sur un modèle factice ; SymPy est le vrai."""
     return SessionGraph(
@@ -254,6 +256,8 @@ def build_session_graph(
         "fake-model",
         tracer,
         budget,
+        course,
+        exercises,
     )
 
 
@@ -319,3 +323,96 @@ def offline_langfuse(public_key: str, span_exporter: Any, requests: list[Any]) -
         httpx_client=httpx.Client(transport=httpx.MockTransport(handler)),
         mask=lambda *, data, **_: redact(data),
     )
+
+
+# --- Mode « Apprends-moi » ---
+
+
+def learn_script(
+    *,
+    grounding: list[str] | None = None,
+    sufficient: bool = True,
+    confidence: float = 0.9,
+    hint: str = "Pense à la dérivée de la fonction intérieure.",
+) -> dict[str, dict[str, Any]]:
+    return {
+        "ExplanationOutput": {
+            "grounding": grounding if grounding is not None else ["cours#composee"],
+            "sufficient": sufficient,
+            "message": r"Pour dériver $\sin(u)$, on multiplie $\cos(u)$ par $u'$.",
+            "confidence": confidence,
+        },
+        "HintOutput": {"message": hint},
+    }
+
+
+COURSE_PASSAGES = [
+    {
+        "ref": "cours#composee",
+        "label": "Cours, « Fonction composée »",
+        "content": "u'·f'(u)",
+    },
+    {
+        "ref": "cours#composee-usuelles",
+        "label": "Cours, « Puissances, racine, sinus »",
+        "content": "(sin u)' = u' cos u",
+    },
+    {
+        "ref": "methodes#methode-calcul-derivee",
+        "label": "Méthodes, « Calculer »",
+        "content": "…",
+    },
+    {
+        "ref": "cours#nombre-derive",
+        "label": "Cours, « Nombre dérivé »",
+        "content": "f'(a)",
+    },
+]
+
+
+class FakeCourseSearch:
+    """RAG factice : toujours les mêmes passages, dans le même ordre."""
+
+    def __init__(self, passages: list[dict[str, str]] | None = None) -> None:
+        self.passages = passages if passages is not None else COURSE_PASSAGES
+        self.queries: list[str] = []
+
+    async def search(self, query: str, *, k: int) -> list[Any]:
+        self.queries.append(query)
+        return [dict(p) for p in self.passages[:k]]
+
+
+class InMemoryExerciseSource:
+    """Banque en mémoire, même ordre de sélection que la requête SQL."""
+
+    def __init__(self, exercises: list[Any]) -> None:
+        self.exercises = exercises
+
+    async def pick(
+        self,
+        notion_id: str,
+        *,
+        exclude: Any,
+        sections: Any,
+        min_difficulty: int,
+    ) -> dict[str, Any] | None:
+        from eduvance.services.learning import exercise_to_state
+
+        candidates = [
+            e
+            for e in self.exercises
+            if e.notion_id == notion_id
+            and e.id not in exclude
+            and e.difficulty >= min_difficulty
+        ]
+        candidates.sort(
+            key=lambda e: (not set(e.section_refs) & set(sections), e.difficulty, e.id)
+        )
+        return exercise_to_state(candidates[0]) if candidates else None
+
+    def check(self, exercise: dict[str, Any], answer: str) -> Any:
+        from eduvance.services.exercises.checking import check_answer
+        from eduvance.services.learning import exercise_from_state
+
+        result = check_answer(exercise_from_state(exercise), answer)
+        return {"verdict": result.verdict, "reason": result.reason}

@@ -9,22 +9,31 @@ from typing import Literal
 from eduvance.agents.diagnostic.schemas import UNCLASSIFIED
 from eduvance.agents.session.state import SessionState
 
-Mode = Literal["explain_my_error", "understand_answer"]
-MODES: tuple[Mode, ...] = ("explain_my_error", "understand_answer")
+Mode = Literal["explain_my_error", "understand_answer", "learn_notion"]
+MODES: tuple[Mode, ...] = ("explain_my_error", "understand_answer", "learn_notion")
+
+# Mode 3 : indices sur l'exercice d'entraînement, réponses illisibles tolérées.
+MAX_HINTS = 2
+MAX_UNREADABLE = 2
 
 
 class UnknownModeError(ValueError):
     """Mode d'interaction sans route (pas encore implémenté)."""
 
 
-def route_entry(state: SessionState) -> Literal["diagnose", "check_source"]:
+def route_entry(
+    state: SessionState,
+) -> Literal["diagnose", "check_source", "learn_prepare"]:
     """Cahier §7.2 : réponse soumise à un exercice connu → Diagnostic ;
-    contenu externe importé → Source Checker, puis Diagnostic."""
+    contenu externe importé → Source Checker, puis Diagnostic ; notion à
+    travailler → explication puis exercices (mode 3)."""
     mode = state["mode"]
     if mode == "explain_my_error":
         return "diagnose"
     if mode == "understand_answer":
         return "check_source"
+    if mode == "learn_notion":
+        return "learn_prepare"
     raise UnknownModeError(mode)
 
 
@@ -59,3 +68,33 @@ def route_after_assessment(
     if verdict == "refutes":
         return "close_refuted"
     return "close_unclear"
+
+
+def route_after_learn_prepare(
+    state: SessionState,
+) -> Literal["learn_ask", "learn_no_exercise"]:
+    return "learn_ask" if state.get("exercise") else "learn_no_exercise"
+
+
+def route_after_learn_check(
+    state: SessionState,
+) -> Literal["learn_reask", "learn_hint", "learn_next", "learn_close"]:
+    """Mode 3 (cahier §4) : explication, indices gradués sur l'exercice
+    d'entraînement, puis un exercice nouveau de vérification, sans indice.
+    Le verdict vient du code (SymPy ou choix fermé), jamais du modèle."""
+    verdict = state["attempts"][-1]["verdict"]
+    practice = state["stage"] == "practice"
+    if verdict == "unverifiable" and state.get("unreadable", 0) <= MAX_UNREADABLE:
+        return "learn_reask"
+    if verdict == "correct":
+        return "learn_next" if practice else "learn_close"
+    if practice and len(state.get("hints", [])) < MAX_HINTS:
+        return "learn_hint"
+    return "learn_next" if practice else "learn_close"
+
+
+def route_after_learn_next(
+    state: SessionState,
+) -> Literal["learn_ask", "learn_close"]:
+    """Plus d'exercice nouveau disponible : la séance se clôt sur l'entraînement."""
+    return "learn_ask" if state["stage"] == "verification" else "learn_close"
