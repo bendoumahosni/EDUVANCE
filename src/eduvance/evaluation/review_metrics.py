@@ -12,18 +12,20 @@ dont le passage cité la recouvre. Mesures, par ordre de gravité :
 - `extraction_recall` : part des assertions attendues effectivement extraites.
 """
 
-import re
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
+from eduvance.services.source_checker.checker import normalize_quote
+
 FAULTY = frozenset({"incorrect", "incomplete"})
 CALCULABLE = frozenset({"derivative", "limit", "equivalence", "solution_set"})
-_SPACES = re.compile(r"[\s$]+")
 
 
 def _norm(text: str) -> str:
-    return _SPACES.sub("", text)
+    # Même comparaison que le Source Checker, sans la ponctuation finale : sinon la
+    # mesure compterait comme « non extraite » une citation bien retrouvée.
+    return normalize_quote(text).rstrip(".,;:")
 
 
 @dataclass(frozen=True, slots=True)
@@ -93,8 +95,14 @@ class ReviewReport:
 
     @property
     def false_alarms(self) -> int:
+        # Un défaut annoté acceptable (affirmation fausse sans fiche) n'est pas une
+        # fausse alerte : seul compte un juste déclaré faux.
         return sum(
-            1 for o in self.outcomes if o.expected not in FAULTY and o.got in FAULTY
+            1
+            for o in self.outcomes
+            if o.expected not in FAULTY
+            and o.got in FAULTY
+            and o.got not in o.acceptable
         )
 
 

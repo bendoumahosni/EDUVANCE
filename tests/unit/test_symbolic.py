@@ -10,6 +10,7 @@ from eduvance.symbolic.checks import (
     check_equivalence,
     check_limit,
     check_solution_set,
+    warm_up,
 )
 from eduvance.symbolic.parsing import UnparseableError, parse_expr, parse_variable
 
@@ -161,3 +162,48 @@ def test_product_form_of_derivative_is_recognized() -> None:
 def test_undefined_function_is_unreadable() -> None:
     with pytest.raises(UnparseableError):
         parse_expr("f(x)+1", parse_variable("x"))
+
+
+@pytest.mark.parametrize(
+    ("latex", "expected"),
+    [
+        ("f(x)=x^3+5", "x**3 + 5"),
+        ("f'(x)=3x^2", "3*x**2"),
+        ("y = 2x-1", "2*x - 1"),
+    ],
+)
+def test_function_name_prefix_is_ignored(latex: str, expected: str) -> None:
+    assert str(parse_expr(latex, parse_variable("x"))) == expected
+
+
+def test_equations_keep_both_sides() -> None:
+    assert check_solution_set("x^2=4", ["2", "-2"], "x").verdict == "correct"
+
+
+def test_every_member_of_an_equality_chain_counts() -> None:
+    right = check_derivative("x^2e^{-x}", r"2xe^{-x}-x^2e^{-x}=x(2-x)e^{-x}", "x")
+    assert right.verdict == "correct"
+    wrong_at_end = check_derivative("(x^2+1)^3", r"3(x^2+1)^2\times 2x=6x(x^2+1)", "x")
+    assert wrong_at_end.verdict == "incorrect"
+    assert wrong_at_end.claimed == r"6 x \left(x^{2} + 1\right)"  # le membre faux
+
+
+@pytest.mark.parametrize(
+    ("latex", "expected"),
+    [
+        (r"\left(x+1\right)^2", "(x + 1)**2"),
+        (r"\left|x\right|", "Abs(x)"),
+        (r"\mathrm{e}^{x}", "exp(x)"),
+        (r"\operatorname{ln}(x)", "log(x)"),
+        (r"\displaystyle\frac{1}{x}", "1/x"),
+        ("x²−1", "x**2 - 1"),
+    ],
+)
+def test_pure_notation_is_normalized(latex: str, expected: str) -> None:
+    assert str(parse_expr(latex, parse_variable("x"))) == expected
+
+
+def test_warm_up_runs_the_real_checks() -> None:
+    # Le préchauffage passe par les vraies fonctions : s'il échouait, le démarrage
+    # de l'application échouerait avec lui, pas le premier élève.
+    warm_up()

@@ -109,6 +109,7 @@ def to_json(review: list[AssertionReview]) -> list[JsonValue]:
                 "fiche": (
                     {"code": fiche["code"], "title": fiche["title"]} if fiche else None
                 ),
+                "transcription": r.get("transcription"),
             }
         )
     return items

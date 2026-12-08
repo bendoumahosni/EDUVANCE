@@ -76,13 +76,21 @@ class DiagnosticAgent:
         return await self._classify(messages, fiches)
 
     async def classify_assertion(
-        self, *, statement: str, assertion: str, fiches: Sequence[Misconception]
+        self,
+        *,
+        statement: str,
+        assertion: str,
+        context: str,
+        fiches: Sequence[Misconception],
     ) -> Diagnosis:
         """Confronte une affirmation extraite d'un contenu importé au catalogue
         (voie conceptuelle du mode 2). Une affirmation juste reçoit
-        `unclassified` : le catalogue ne sait établir qu'une erreur."""
+        `unclassified` : le catalogue ne sait établir qu'une erreur.
+
+        `context` : le contenu d'où l'affirmation est extraite. Une implication
+        se juge avec sa prémisse, souvent citée dans une autre phrase."""
         messages = build_assertion_messages(
-            statement=statement, assertion=assertion, fiches=fiches
+            statement=statement, assertion=assertion, context=context, fiches=fiches
         )
         return await self._classify(messages, fiches)
 

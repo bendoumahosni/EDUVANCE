@@ -204,3 +204,37 @@ async def test_every_calculable_claim_goes_through_sympy(kind: str) -> None:
     turn, classifier = await _review([assertion], content=content)
     assert _verdicts(turn) == [("symbolic", "incorrect")]
     assert "DiagnosticOutput" not in classifier.schemas_called()
+
+
+async def test_quote_altered_by_control_character_is_still_found() -> None:
+    r"""Le transcripteur remplace parfois `\c` par un caractère de contrôle."""
+    content = r"Soit $f(x)=\sin(2x)$. Donc $f'=\cos 2x$."
+    glitched = extracted(
+        "Donc $f'=\x7fcos 2x$.",
+        "derivative",
+        expression=r"\sin(2x)",
+        claimed=r"\cos(2x)",
+    )
+    turn, _ = await _review([glitched], content=content)
+    assert _verdicts(turn) == [("symbolic", "incorrect")]
+    assert turn.review is not None
+    assert "\x7f" not in turn.review[0]["quote"]
+
+
+async def test_transcription_is_kept_for_audit() -> None:
+    turn, _ = await _review([FALSE_DERIVATIVE])
+    assert turn.review is not None
+    transcription = turn.review[0]["transcription"]
+    assert transcription is not None
+    assert transcription["expression"] == r"\sin(2x)"
+    (event,) = turn.planned_events
+    assertions = event["payload"]["assertions"]
+    assert isinstance(assertions, list) and isinstance(assertions[0], dict)
+    assert assertions[0]["transcription"] == transcription
+
+
+async def test_catalogue_receives_the_whole_content_as_context() -> None:
+    _, classifier = await _review([CONCEPTUAL], label=CODE)
+    calls = [m for name, m in classifier.calls if name == "DiagnosticOutput"]
+    human = str(calls[0][1].content)
+    assert "<contexte>" in human and r"f'(x)=\cos(2x)" in human

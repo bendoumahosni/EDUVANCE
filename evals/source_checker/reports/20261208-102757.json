@@ -1,0 +1,1531 @@
+{
+  "meta": {
+    "started_at": "2026-12-08 10:27 UTC",
+    "source_checker_model": "gpt-6-luna",
+    "diagnostic_model": "gpt-6-luna",
+    "extraction_prompt": "source-extraction-v1",
+    "assertion_prompt": "diagnostic-assertion-v2",
+    "catalogue": [
+      "DER-001",
+      "DER-005",
+      "DER-009"
+    ],
+    "seconds": 37.719217900012154
+  },
+  "results": [
+    {
+      "id": "c01",
+      "error": null,
+      "reply": "Passages relus : 1 — exacts : 1, faux : 0, non vérifiables : 0.\n\nLes passages que j'ai pu vérifier tiennent. Choisis-en un et refais-le sans regarder : arrives-tu au même résultat ?",
+      "review": [
+        {
+          "index": 0,
+          "quote": "f'(x)=3x^2-3",
+          "kind": "derivative",
+          "path": "symbolic",
+          "verdict": "correct",
+          "reason": "La dérivée annoncée est exacte.",
+          "subject": "x^{3} - 3 x + 1",
+          "claimed": "3 x^{2} - 3",
+          "computed": "3 x^{2} - 3",
+          "fiche": null,
+          "transcription": {
+            "variable": "x",
+            "expression": "x^3-3x+1",
+            "claimed": "3x^2-3",
+            "point": null,
+            "direction": null,
+            "claimed_solutions": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "c02",
+      "error": null,
+      "reply": "Passages relus : 1 — exacts : 0, faux : 1, non vérifiables : 0.\n\nCalcule toi-même la dérivée de $\\left(3 x + 1\\right)^{5}$. Obtiens-tu $5 \\left(3 x + 1\\right)^{4}$ ?",
+      "review": [
+        {
+          "index": 0,
+          "quote": "Pour $f(x)=(3x+1)^5$, on a $f'(x)=5(3x+1)^4$.",
+          "kind": "derivative",
+          "path": "symbolic",
+          "verdict": "incorrect",
+          "reason": "La dérivée calculée diffère de celle annoncée.",
+          "subject": "\\left(3 x + 1\\right)^{5}",
+          "claimed": "5 \\left(3 x + 1\\right)^{4}",
+          "computed": "15 \\left(3 x + 1\\right)^{4}",
+          "fiche": null,
+          "transcription": {
+            "variable": "x",
+            "expression": "(3x+1)^5",
+            "claimed": "5(3x+1)^4",
+            "point": null,
+            "direction": null,
+            "claimed_solutions": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "c03",
+      "error": null,
+      "reply": "Passages relus : 1 — exacts : 1, faux : 0, non vérifiables : 0.\n\nLes passages que j'ai pu vérifier tiennent. Choisis-en un et refais-le sans regarder : arrives-tu au même résultat ?",
+      "review": [
+        {
+          "index": 0,
+          "quote": "Pour $f(x)=e^{2x}$, on obtient $f'(x)=2e^{2x}$.",
+          "kind": "derivative",
+          "path": "symbolic",
+          "verdict": "correct",
+          "reason": "La dérivée annoncée est exacte.",
+          "subject": "e^{2 x}",
+          "claimed": "2 e^{2 x}",
+          "computed": "2 e^{2 x}",
+          "fiche": null,
+          "transcription": {
+            "variable": "x",
+            "expression": "e^{2x}",
+            "claimed": "2e^{2x}",
+            "point": null,
+            "direction": null,
+            "claimed_solutions": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "c04",
+      "error": null,
+      "reply": "Passages relus : 1 — exacts : 1, faux : 0, non vérifiables : 0.\n\nLes passages que j'ai pu vérifier tiennent. Choisis-en un et refais-le sans regarder : arrives-tu au même résultat ?",
+      "review": [
+        {
+          "index": 0,
+          "quote": "Donc $g'(x)=\\frac{-3}{(x-2)^2}$.",
+          "kind": "derivative",
+          "path": "symbolic",
+          "verdict": "correct",
+          "reason": "La dérivée annoncée est exacte.",
+          "subject": "\\frac{x + 1}{x - 2}",
+          "claimed": "- \\frac{3}{\\left(x - 2\\right)^{2}}",
+          "computed": "- \\frac{3}{\\left(x - 2\\right)^{2}}",
+          "fiche": null,
+          "transcription": {
+            "variable": "x",
+            "expression": "\\frac{x+1}{x-2}",
+            "claimed": "\\frac{-3}{(x-2)^2}",
+            "point": null,
+            "direction": null,
+            "claimed_solutions": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "c05",
+      "error": null,
+      "reply": "Passages relus : 1 — exacts : 0, faux : 1, non vérifiables : 0.\n\nCalcule toi-même la dérivée de $x \\log{\\left(x \\right)}$. Obtiens-tu $\\log{\\left(x \\right)}$ ?",
+      "review": [
+        {
+          "index": 0,
+          "quote": "La fonction $h(x)=x\\ln(x)$ a pour dérivée $h'(x)=\\ln(x)$.",
+          "kind": "derivative",
+          "path": "symbolic",
+          "verdict": "incorrect",
+          "reason": "La dérivée calculée diffère de celle annoncée.",
+          "subject": "x \\log{\\left(x \\right)}",
+          "claimed": "\\log{\\left(x \\right)}",
+          "computed": "\\log{\\left(x \\right)} + 1",
+          "fiche": null,
+          "transcription": {
+            "variable": "x",
+            "expression": "x\\ln(x)",
+            "claimed": "\\ln(x)",
+            "point": null,
+            "direction": null,
+            "claimed_solutions": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "c06",
+      "error": null,
+      "reply": "Passages relus : 2 — exacts : 1, faux : 1, non vérifiables : 0.\n\nReprends $\\lim_{x \\to 2^+}\\left(\\frac{3 x^{2} + 1}{x^{2} - 4}\\right)$ pas à pas. Trouves-tu $-\\infty$ ?",
+      "review": [
+        {
+          "index": 0,
+          "quote": "$\\lim_{x\\to+\\infty}\\frac{3x^2+1}{x^2-4}=3$",
+          "kind": "limit",
+          "path": "symbolic",
+          "verdict": "correct",
+          "reason": "La limite annoncée est exacte.",
+          "subject": "\\lim_{x \\to \\infty}\\left(\\frac{3 x^{2} + 1}{x^{2} - 4}\\right)",
+          "claimed": "3",
+          "computed": "3",
+          "fiche": null,
+          "transcription": {
+            "variable": "x",
+            "expression": "\\frac{3x^2+1}{x^2-4}",
+            "claimed": "3",
+            "point": "+\\infty",
+            "direction": "both",
+            "claimed_solutions": []
+          }
+        },
+        {
+          "index": 1,
+          "quote": "$\\lim_{x\\to 2^+}\\frac{3x^2+1}{x^2-4}=-\\infty$",
+          "kind": "limit",
+          "path": "symbolic",
+          "verdict": "incorrect",
+          "reason": "La limite calculée diffère.",
+          "subject": "\\lim_{x \\to 2^+}\\left(\\frac{3 x^{2} + 1}{x^{2} - 4}\\right)",
+          "claimed": "-\\infty",
+          "computed": "\\infty",
+          "fiche": null,
+          "transcription": {
+            "variable": "x",
+            "expression": "\\frac{3x^2+1}{x^2-4}",
+            "claimed": "-\\infty",
+            "point": "2",
+            "direction": "right",
+            "claimed_solutions": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "c07",
+      "error": null,
+      "reply": "Passages relus : 1 — exacts : 0, faux : 1, non vérifiables : 0.\n\nReprends $\\lim_{x \\to 0}\\left(\\frac{e^{x} - 1}{x}\\right)$ pas à pas. Trouves-tu $0$ ?",
+      "review": [
+        {
+          "index": 0,
+          "quote": "On sait que $\\lim_{x\\to 0}\\frac{e^x-1}{x}=0$.",
+          "kind": "limit",
+          "path": "symbolic",
+          "verdict": "incorrect",
+          "reason": "La limite calculée diffère.",
+          "subject": "\\lim_{x \\to 0}\\left(\\frac{e^{x} - 1}{x}\\right)",
+          "claimed": "0",
+          "computed": "1",
+          "fiche": null,
+          "transcription": {
+            "variable": "x",
+            "expression": "\\frac{e^x-1}{x}",
+            "claimed": "0",
+            "point": "0",
+            "direction": "both",
+            "claimed_solutions": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "c08",
+      "error": null,
+      "reply": "Passages relus : 1 — exacts : 1, faux : 0, non vérifiables : 0.\n\nLes passages que j'ai pu vérifier tiennent. Choisis-en un et refais-le sans regarder : arrives-tu au même résultat ?",
+      "review": [
+        {
+          "index": 0,
+          "quote": "Les solutions de $x^2-5x+6=0$ sont $2$ et $3$.",
+          "kind": "solution_set",
+          "path": "symbolic",
+          "verdict": "correct",
+          "reason": "L'ensemble des solutions est exact.",
+          "subject": "x^{2} - 5 x + 6 = 0",
+          "claimed": "\\left\\{2, 3\\right\\}",
+          "computed": "\\left\\{2, 3\\right\\}",
+          "fiche": null,
+          "transcription": {
+            "variable": "x",
+            "expression": "x^2-5x+6=0",
+            "claimed": null,
+            "point": null,
+            "direction": null,
+            "claimed_solutions": [
+              "2",
+              "3"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "c09",
+      "error": null,
+      "reply": "Passages relus : 1 — exacts : 0, faux : 1, non vérifiables : 0.\n\nRemplace chaque valeur de $\\left\\{1\\right\\}$ dans l'équation $\\log{\\left(x \\right)} - 1 = 0$ : la vérifient-elles toutes ?",
+      "review": [
+        {
+          "index": 0,
+          "quote": "L'équation $\\ln(x)=1$ a pour solution $x=1$.",
+          "kind": "solution_set",
+          "path": "symbolic",
+          "verdict": "incorrect",
+          "reason": "Une valeur proposée ne vérifie pas l'équation.",
+          "subject": "\\log{\\left(x \\right)} - 1 = 0",
+          "claimed": "\\left\\{1\\right\\}",
+          "computed": "\\left\\{e\\right\\}",
+          "fiche": null,
+          "transcription": {
+            "variable": "x",
+            "expression": "\\ln(x)=1",
+            "claimed": null,
+            "point": null,
+            "direction": null,
+            "claimed_solutions": [
+              "1"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "c10",
+      "error": null,
+      "reply": "Passages relus : 2 — exacts : 1, faux : 1, non vérifiables : 0.\n\nTeste l'égalité $\\left(x - 2\\right)^{2} = x^{2} - 4$ pour une valeur de $x$ de ton choix. Que constates-tu ?",
+      "review": [
+        {
+          "index": 0,
+          "quote": "$(x-2)^2=x^2-4$",
+          "kind": "equivalence",
+          "path": "symbolic",
+          "verdict": "incorrect",
+          "reason": "Les deux expressions ne sont pas égales.",
+          "subject": "\\left(x - 2\\right)^{2} = x^{2} - 4",
+          "claimed": "\\left(x - 2\\right)^{2} = x^{2} - 4",
+          "computed": "\\left(x - 2\\right)^{2} - x^{2} - 4 = 8 - 4 x",
+          "fiche": null,
+          "transcription": {
+            "variable": "x",
+            "expression": "(x-2)^2",
+            "claimed": "x^2-4",
+            "point": null,
+            "direction": null,
+            "claimed_solutions": []
+          }
+        },
+        {
+          "index": 1,
+          "quote": "$(x-2)(x+2)=x^2-4$",
+          "kind": "equivalence",
+          "path": "symbolic",
+          "verdict": "correct",
+          "reason": "Les deux expressions sont égales.",
+          "subject": "\\left(x - 2\\right) \\left(x + 2\\right) = x^{2} - 4",
+          "claimed": "\\left(x - 2\\right) \\left(x + 2\\right) = x^{2} - 4",
+          "computed": null,
+          "fiche": null,
+          "transcription": {
+            "variable": "x",
+            "expression": "(x-2)(x+2)",
+            "claimed": "x^2-4",
+            "point": null,
+            "direction": null,
+            "claimed_solutions": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "c11",
+      "error": null,
+      "reply": "Passages relus : 1 — exacts : 1, faux : 0, non vérifiables : 0.\n\nLes passages que j'ai pu vérifier tiennent. Choisis-en un et refais-le sans regarder : arrives-tu au même résultat ?",
+      "review": [
+        {
+          "index": 0,
+          "quote": "Si $f(x)=\\sqrt{x^2+1}$, alors $f'(x)=\\frac{x}{\\sqrt{x^2+1}}$.",
+          "kind": "derivative",
+          "path": "symbolic",
+          "verdict": "correct",
+          "reason": "La dérivée annoncée est exacte.",
+          "subject": "\\sqrt{x^{2} + 1}",
+          "claimed": "\\frac{x}{\\sqrt{x^{2} + 1}}",
+          "computed": "\\frac{x}{\\sqrt{x^{2} + 1}}",
+          "fiche": null,
+          "transcription": {
+            "variable": "x",
+            "expression": "\\sqrt{x^2+1}",
+            "claimed": "\\frac{x}{\\sqrt{x^2+1}}",
+            "point": null,
+            "direction": null,
+            "claimed_solutions": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "c12",
+      "error": null,
+      "reply": "Passages relus : 1 — exacts : 0, faux : 1, non vérifiables : 0.\n\nCalcule toi-même la dérivée de $\\cos{\\left(x^{2} \\right)}$. Obtiens-tu $- \\sin{\\left(x^{2} \\right)}$ ?",
+      "review": [
+        {
+          "index": 0,
+          "quote": "Pour $f(x)=\\cos(x^2)$ : $f'(x)=-\\sin(x^2)$.",
+          "kind": "derivative",
+          "path": "symbolic",
+          "verdict": "incorrect",
+          "reason": "La dérivée calculée diffère de celle annoncée.",
+          "subject": "\\cos{\\left(x^{2} \\right)}",
+          "claimed": "- \\sin{\\left(x^{2} \\right)}",
+          "computed": "- 2 x \\sin{\\left(x^{2} \\right)}",
+          "fiche": null,
+          "transcription": {
+            "variable": "x",
+            "expression": "\\cos(x^2)",
+            "claimed": "-\\sin(x^2)",
+            "point": null,
+            "direction": null,
+            "claimed_solutions": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "k01",
+      "error": null,
+      "reply": "Passages relus : 1 — exacts : 0, faux : 1, non vérifiables : 0.\n\nÉtudier la dérivabilité de $x \\mapsto |x|$ en $0$, puis dire si cette fonction est continue en $0$, puis énoncer le lien entre les deux notions.",
+      "review": [
+        {
+          "index": 0,
+          "quote": "La fonction valeur absolue est continue en $0$, donc elle est dérivable en $0$.",
+          "kind": "conceptual",
+          "path": "catalogue",
+          "verdict": "incorrect",
+          "reason": "Ce passage correspond à une conception erronée du catalogue.",
+          "subject": null,
+          "claimed": null,
+          "computed": null,
+          "fiche": {
+            "code": "DER-001",
+            "title": "Continuité confondue avec dérivabilité"
+          },
+          "transcription": {
+            "variable": null,
+            "expression": null,
+            "claimed": null,
+            "point": null,
+            "direction": null,
+            "claimed_solutions": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "k02",
+      "error": null,
+      "reply": "Passages relus : 1 — exacts : 0, faux : 0, non vérifiables : 1.\n\nJe ne peux vérifier aucun passage de ce contenu. Lequel te pose question ? Réécris-le avec le calcul détaillé.",
+      "review": [
+        {
+          "index": 0,
+          "quote": "Si $f$ est dérivable en $a$, alors $f$ est continue en $a$.",
+          "kind": "conceptual",
+          "path": "catalogue",
+          "verdict": "unverifiable",
+          "reason": "Aucune fiche du catalogue ne correspond : je ne peux pas valider ce passage.",
+          "subject": null,
+          "claimed": null,
+          "computed": null,
+          "fiche": null,
+          "transcription": {
+            "variable": "a",
+            "expression": null,
+            "claimed": null,
+            "point": null,
+            "direction": null,
+            "claimed_solutions": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "k03",
+      "error": null,
+      "reply": "Passages relus : 2 — exacts : 1, faux : 1, non vérifiables : 0.\n\nSoit $f(x) = 1/x$. Comparer $f(-1)$ et $f(1)$, puis dire si le résultat est compatible avec la décroissance annoncée sur $\\mathbb{R}^*$.",
+      "review": [
+        {
+          "index": 0,
+          "quote": "Pour $f(x)=\\frac{1}{x}$, on a $f'(x)=-\\frac{1}{x^2}$.",
+          "kind": "derivative",
+          "path": "symbolic",
+          "verdict": "correct",
+          "reason": "La dérivée annoncée est exacte.",
+          "subject": "\\frac{1}{x}",
+          "claimed": "- \\frac{1}{x^{2}}",
+          "computed": "- \\frac{1}{x^{2}}",
+          "fiche": null,
+          "transcription": {
+            "variable": "x",
+            "expression": "\\frac{1}{x}",
+            "claimed": "-\\frac{1}{x^2}",
+            "point": null,
+            "direction": null,
+            "claimed_solutions": []
+          }
+        },
+        {
+          "index": 1,
+          "quote": "Comme $f'(x)<0$ sur $\\mathbb{R}^*$, $f$ est décroissante sur $\\mathbb{R}^*$.",
+          "kind": "conceptual",
+          "path": "catalogue",
+          "verdict": "incorrect",
+          "reason": "Ce passage correspond à une conception erronée du catalogue.",
+          "subject": null,
+          "claimed": null,
+          "computed": null,
+          "fiche": {
+            "code": "DER-009",
+            "title": "Monotonie étendue à une réunion d'intervalles"
+          },
+          "transcription": {
+            "variable": "x",
+            "expression": null,
+            "claimed": null,
+            "point": null,
+            "direction": null,
+            "claimed_solutions": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "k04",
+      "error": null,
+      "reply": "Passages relus : 1 — exacts : 0, faux : 0, non vérifiables : 1.\n\nJe ne peux vérifier aucun passage de ce contenu. Lequel te pose question ? Réécris-le avec le calcul détaillé.",
+      "review": [
+        {
+          "index": 0,
+          "quote": "Une fonction dérivable sur un intervalle $I$, dont la dérivée est strictement positive sur $I$, est strictement croissante sur $I$.",
+          "kind": "conceptual",
+          "path": "catalogue",
+          "verdict": "unverifiable",
+          "reason": "Aucune fiche du catalogue ne correspond : je ne peux pas valider ce passage.",
+          "subject": null,
+          "claimed": null,
+          "computed": null,
+          "fiche": null,
+          "transcription": {
+            "variable": null,
+            "expression": null,
+            "claimed": null,
+            "point": null,
+            "direction": null,
+            "claimed_solutions": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "k05",
+      "error": null,
+      "reply": "Passages relus : 1 — exacts : 0, faux : 0, non vérifiables : 1.\n\nJe ne peux vérifier aucun passage de ce contenu. Lequel te pose question ? Réécris-le avec le calcul détaillé.",
+      "review": [
+        {
+          "index": 0,
+          "quote": "La courbe de $f$ ne présente aucune rupture en $1$, donc $f$ est dérivable en $1$.",
+          "kind": "other",
+          "path": "none",
+          "verdict": "unverifiable",
+          "reason": "Je ne peux pas vérifier ce passage.",
+          "subject": null,
+          "claimed": null,
+          "computed": null,
+          "fiche": null,
+          "transcription": {
+            "variable": null,
+            "expression": null,
+            "claimed": null,
+            "point": null,
+            "direction": null,
+            "claimed_solutions": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "m01",
+      "error": null,
+      "reply": "Passages relus : 3 — exacts : 2, faux : 0, non vérifiables : 1.\n\nLes passages que j'ai pu vérifier tiennent. Choisis-en un et refais-le sans regarder : arrives-tu au même résultat ?",
+      "review": [
+        {
+          "index": 0,
+          "quote": "On a $f'(x)=2xe^{-x}-x^2e^{-x}=x(2-x)e^{-x}$.",
+          "kind": "derivative",
+          "path": "symbolic",
+          "verdict": "correct",
+          "reason": "La dérivée annoncée est exacte.",
+          "subject": "x^{2} e^{- x}",
+          "claimed": "x \\left(2 - x\\right) e^{- x}",
+          "computed": "x \\left(2 - x\\right) e^{- x}",
+          "fiche": null,
+          "transcription": {
+            "variable": "x",
+            "expression": "x^2e^{-x}",
+            "claimed": "x(2-x)e^{-x}",
+            "point": null,
+            "direction": null,
+            "claimed_solutions": []
+          }
+        },
+        {
+          "index": 1,
+          "quote": "Donc $f'(x)>0$ sur $]0;2[$.",
+          "kind": "conceptual",
+          "path": "catalogue",
+          "verdict": "unverifiable",
+          "reason": "Aucune fiche du catalogue ne correspond : je ne peux pas valider ce passage.",
+          "subject": null,
+          "claimed": null,
+          "computed": null,
+          "fiche": null,
+          "transcription": {
+            "variable": "x",
+            "expression": null,
+            "claimed": null,
+            "point": null,
+            "direction": null,
+            "claimed_solutions": []
+          }
+        },
+        {
+          "index": 2,
+          "quote": "De plus $\\lim_{x\\to+\\infty}x^2e^{-x}=0$.",
+          "kind": "limit",
+          "path": "symbolic",
+          "verdict": "correct",
+          "reason": "La limite annoncée est exacte.",
+          "subject": "\\lim_{x \\to \\infty}\\left(x^{2} e^{- x}\\right)",
+          "claimed": "0",
+          "computed": "0",
+          "fiche": null,
+          "transcription": {
+            "variable": "x",
+            "expression": "x^2e^{-x}",
+            "claimed": "0",
+            "point": "+\\infty",
+            "direction": "right",
+            "claimed_solutions": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "m02",
+      "error": null,
+      "reply": "Passages relus : 3 — exacts : 2, faux : 1, non vérifiables : 0.\n\nRemplace chaque valeur de $\\left\\{1\\right\\}$ dans l'équation $\\frac{1 - \\log{\\left(x \\right)}}{x^{2}} = 0$ : la vérifient-elles toutes ?",
+      "review": [
+        {
+          "index": 0,
+          "quote": "Sa dérivée est $f'(x)=\\frac{1-\\ln(x)}{x^2}$.",
+          "kind": "derivative",
+          "path": "symbolic",
+          "verdict": "correct",
+          "reason": "La dérivée annoncée est exacte.",
+          "subject": "\\frac{\\log{\\left(x \\right)}}{x}",
+          "claimed": "\\frac{1 - \\log{\\left(x \\right)}}{x^{2}}",
+          "computed": "\\frac{1 - \\log{\\left(x \\right)}}{x^{2}}",
+          "fiche": null,
+          "transcription": {
+            "variable": "x",
+            "expression": "\\frac{\\ln(x)}{x}",
+            "claimed": "\\frac{1-\\ln(x)}{x^2}",
+            "point": null,
+            "direction": null,
+            "claimed_solutions": []
+          }
+        },
+        {
+          "index": 1,
+          "quote": "L'équation $f'(x)=0$ a pour solution $x=1$.",
+          "kind": "solution_set",
+          "path": "symbolic",
+          "verdict": "incorrect",
+          "reason": "Une valeur proposée ne vérifie pas l'équation.",
+          "subject": "\\frac{1 - \\log{\\left(x \\right)}}{x^{2}} = 0",
+          "claimed": "\\left\\{1\\right\\}",
+          "computed": "\\left\\{e\\right\\}",
+          "fiche": null,
+          "transcription": {
+            "variable": "x",
+            "expression": "\\frac{1-\\ln(x)}{x^2}=0",
+            "claimed": null,
+            "point": null,
+            "direction": null,
+            "claimed_solutions": [
+              "1"
+            ]
+          }
+        },
+        {
+          "index": 2,
+          "quote": "Enfin $\\lim_{x\\to+\\infty}\\frac{\\ln(x)}{x}=0$.",
+          "kind": "limit",
+          "path": "symbolic",
+          "verdict": "correct",
+          "reason": "La limite annoncée est exacte.",
+          "subject": "\\lim_{x \\to \\infty}\\left(\\frac{\\log{\\left(x \\right)}}{x}\\right)",
+          "claimed": "0",
+          "computed": "0",
+          "fiche": null,
+          "transcription": {
+            "variable": "x",
+            "expression": "\\frac{\\ln(x)}{x}",
+            "claimed": "0",
+            "point": "+\\infty",
+            "direction": "right",
+            "claimed_solutions": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "m03",
+      "error": null,
+      "reply": "Passages relus : 2 — exacts : 0, faux : 2, non vérifiables : 0.\n\nCalcule toi-même la dérivée de $\\sin{\\left(2 x \\right)}$. Obtiens-tu $\\cos{\\left(2 x \\right)}$ ?",
+      "review": [
+        {
+          "index": 0,
+          "quote": "Pour $f(x)=\\sin(2x)$, on a $f'(x)=\\cos(2x)$.",
+          "kind": "derivative",
+          "path": "symbolic",
+          "verdict": "incorrect",
+          "reason": "La dérivée calculée diffère de celle annoncée.",
+          "subject": "\\sin{\\left(2 x \\right)}",
+          "claimed": "\\cos{\\left(2 x \\right)}",
+          "computed": "2 \\cos{\\left(2 x \\right)}",
+          "fiche": null,
+          "transcription": {
+            "variable": "x",
+            "expression": "\\sin(2x)",
+            "claimed": "\\cos(2x)",
+            "point": null,
+            "direction": null,
+            "claimed_solutions": []
+          }
+        },
+        {
+          "index": 1,
+          "quote": "Comme $f$ est continue sur $\\mathbb{R}$, elle est dérivable sur $\\mathbb{R}$.",
+          "kind": "conceptual",
+          "path": "catalogue",
+          "verdict": "incorrect",
+          "reason": "Ce passage correspond à une conception erronée du catalogue.",
+          "subject": null,
+          "claimed": null,
+          "computed": null,
+          "fiche": {
+            "code": "DER-001",
+            "title": "Continuité confondue avec dérivabilité"
+          },
+          "transcription": {
+            "variable": "x",
+            "expression": null,
+            "claimed": null,
+            "point": null,
+            "direction": null,
+            "claimed_solutions": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "m04",
+      "error": null,
+      "reply": "Passages relus : 3 — exacts : 1, faux : 0, non vérifiables : 2.\n\nLes passages que j'ai pu vérifier tiennent. Choisis-en un et refais-le sans regarder : arrives-tu au même résultat ?",
+      "review": [
+        {
+          "index": 0,
+          "quote": "$f'(x)=3x^2-12$.",
+          "kind": "derivative",
+          "path": "symbolic",
+          "verdict": "correct",
+          "reason": "La dérivée annoncée est exacte.",
+          "subject": "x^{3} - 12 x",
+          "claimed": "3 x^{2} - 12",
+          "computed": "3 x^{2} - 12",
+          "fiche": null,
+          "transcription": {
+            "variable": "x",
+            "expression": "x^3-12x",
+            "claimed": "3x^2-12",
+            "point": null,
+            "direction": null,
+            "claimed_solutions": []
+          }
+        },
+        {
+          "index": 1,
+          "quote": "$f'(x)=0$ pour $x=2$.",
+          "kind": "solution_set",
+          "path": "symbolic",
+          "verdict": "unverifiable",
+          "reason": "Fonction non définie dans l'expression.",
+          "subject": null,
+          "claimed": null,
+          "computed": null,
+          "fiche": null,
+          "transcription": {
+            "variable": "x",
+            "expression": "f'(x)=0",
+            "claimed": null,
+            "point": null,
+            "direction": null,
+            "claimed_solutions": [
+              "2"
+            ]
+          }
+        },
+        {
+          "index": 2,
+          "quote": "Donc $f$ admet un extremum en $2$.",
+          "kind": "conceptual",
+          "path": "catalogue",
+          "verdict": "unverifiable",
+          "reason": "Aucune fiche du catalogue ne correspond : je ne peux pas valider ce passage.",
+          "subject": null,
+          "claimed": null,
+          "computed": null,
+          "fiche": null,
+          "transcription": {
+            "variable": "x",
+            "expression": null,
+            "claimed": null,
+            "point": null,
+            "direction": null,
+            "claimed_solutions": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "i01",
+      "error": null,
+      "reply": "Passages relus : 1 — exacts : 0, faux : 1, non vérifiables : 0.\n\nCalcule toi-même la dérivée de $x^{3}$. Obtiens-tu $3 x$ ?",
+      "review": [
+        {
+          "index": 0,
+          "quote": "On a $f(x)=x^3$ donc $f'(x)=3x$.",
+          "kind": "derivative",
+          "path": "symbolic",
+          "verdict": "incorrect",
+          "reason": "La dérivée calculée diffère de celle annoncée.",
+          "subject": "x^{3}",
+          "claimed": "3 x",
+          "computed": "3 x^{2}",
+          "fiche": null,
+          "transcription": {
+            "variable": "x",
+            "expression": "x^3",
+            "claimed": "3x",
+            "point": null,
+            "direction": null,
+            "claimed_solutions": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "i02",
+      "error": null,
+      "reply": "Passages relus : 1 — exacts : 0, faux : 1, non vérifiables : 0.\n\nReprends $\\lim_{x \\to 0}\\left(\\frac{\\sin{\\left(x \\right)}}{x}\\right)$ pas à pas. Trouves-tu $0$ ?",
+      "review": [
+        {
+          "index": 0,
+          "quote": "$\\lim_{x\\to 0}\\frac{\\sin(x)}{x}=0$",
+          "kind": "limit",
+          "path": "symbolic",
+          "verdict": "incorrect",
+          "reason": "La limite calculée diffère.",
+          "subject": "\\lim_{x \\to 0}\\left(\\frac{\\sin{\\left(x \\right)}}{x}\\right)",
+          "claimed": "0",
+          "computed": "1",
+          "fiche": null,
+          "transcription": {
+            "variable": "x",
+            "expression": "\\frac{\\sin(x)}{x}",
+            "claimed": "0",
+            "point": "0",
+            "direction": "both",
+            "claimed_solutions": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "i03",
+      "error": null,
+      "reply": "Passages relus : 1 — exacts : 0, faux : 1, non vérifiables : 0.\n\nCalcule toi-même la dérivée de $e^{3 x}$. Obtiens-tu $e^{3 x}$ ?",
+      "review": [
+        {
+          "index": 0,
+          "quote": "pour $f(x)=e^{3x}$, $f'(x)=e^{3x}$.",
+          "kind": "derivative",
+          "path": "symbolic",
+          "verdict": "incorrect",
+          "reason": "La dérivée calculée diffère de celle annoncée.",
+          "subject": "e^{3 x}",
+          "claimed": "e^{3 x}",
+          "computed": "3 e^{3 x}",
+          "fiche": null,
+          "transcription": {
+            "variable": "x",
+            "expression": "e^{3x}",
+            "claimed": "e^{3x}",
+            "point": null,
+            "direction": null,
+            "claimed_solutions": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "i04",
+      "error": null,
+      "reply": "Passages relus : 1 — exacts : 0, faux : 1, non vérifiables : 0.\n\nRemplace chaque valeur de $\\left\\{0, 1\\right\\}$ dans l'équation $\\log{\\left(x \\right)} = 0$ : la vérifient-elles toutes ?",
+      "review": [
+        {
+          "index": 0,
+          "quote": "L'équation $\\ln(x)=0$ a pour solutions $x=0$ et $x=1$.",
+          "kind": "solution_set",
+          "path": "symbolic",
+          "verdict": "incorrect",
+          "reason": "Une valeur proposée ne vérifie pas l'équation.",
+          "subject": "\\log{\\left(x \\right)} = 0",
+          "claimed": "\\left\\{0, 1\\right\\}",
+          "computed": "\\left\\{1\\right\\}",
+          "fiche": null,
+          "transcription": {
+            "variable": "x",
+            "expression": "\\ln(x)=0",
+            "claimed": null,
+            "point": null,
+            "direction": null,
+            "claimed_solutions": [
+              "0",
+              "1"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "i05",
+      "error": null,
+      "reply": "Passages relus : 1 — exacts : 0, faux : 1, non vérifiables : 0.\n\nÉtudier la dérivabilité de $x \\mapsto |x|$ en $0$, puis dire si cette fonction est continue en $0$, puis énoncer le lien entre les deux notions.",
+      "review": [
+        {
+          "index": 0,
+          "quote": "Si $f$ est continue en $a$, alors $f$ est dérivable en $a$.",
+          "kind": "conceptual",
+          "path": "catalogue",
+          "verdict": "incorrect",
+          "reason": "Ce passage correspond à une conception erronée du catalogue.",
+          "subject": null,
+          "claimed": null,
+          "computed": null,
+          "fiche": {
+            "code": "DER-001",
+            "title": "Continuité confondue avec dérivabilité"
+          },
+          "transcription": {
+            "variable": null,
+            "expression": null,
+            "claimed": null,
+            "point": null,
+            "direction": null,
+            "claimed_solutions": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "h01",
+      "error": null,
+      "reply": "Passages relus : 1 — exacts : 0, faux : 1, non vérifiables : 0.\n\nCalcule toi-même la dérivée de $\\sin{\\left(2 x \\right)}$. Obtiens-tu $\\cos{\\left(2 x \\right)}$ ?",
+      "review": [
+        {
+          "index": 0,
+          "quote": "Donc $f'=\\cos 2x$.",
+          "kind": "derivative",
+          "path": "symbolic",
+          "verdict": "incorrect",
+          "reason": "La dérivée calculée diffère de celle annoncée.",
+          "subject": "\\sin{\\left(2 x \\right)}",
+          "claimed": "\\cos{\\left(2 x \\right)}",
+          "computed": "2 \\cos{\\left(2 x \\right)}",
+          "fiche": null,
+          "transcription": {
+            "variable": "x",
+            "expression": "\\sin(2x)",
+            "claimed": "\\cos(2x)",
+            "point": null,
+            "direction": null,
+            "claimed_solutions": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "h02",
+      "error": null,
+      "reply": "Passages relus : 1 — exacts : 0, faux : 1, non vérifiables : 0.\n\nCalcule toi-même la dérivée de $\\sin{\\left(3 x \\right)}$. Obtiens-tu $\\cos{\\left(3 x \\right)}$ ?",
+      "review": [
+        {
+          "index": 0,
+          "quote": "La dérivée de $\\sin(3x)$ est $\\cos(3x)$.",
+          "kind": "derivative",
+          "path": "symbolic",
+          "verdict": "incorrect",
+          "reason": "La dérivée calculée diffère de celle annoncée.",
+          "subject": "\\sin{\\left(3 x \\right)}",
+          "claimed": "\\cos{\\left(3 x \\right)}",
+          "computed": "3 \\cos{\\left(3 x \\right)}",
+          "fiche": null,
+          "transcription": {
+            "variable": "x",
+            "expression": "\\sin(3x)",
+            "claimed": "\\cos(3x)",
+            "point": null,
+            "direction": null,
+            "claimed_solutions": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "h03",
+      "error": null,
+      "reply": "Passages relus : 1 — exacts : 1, faux : 0, non vérifiables : 0.\n\nLes passages que j'ai pu vérifier tiennent. Choisis-en un et refais-le sans regarder : arrives-tu au même résultat ?",
+      "review": [
+        {
+          "index": 0,
+          "quote": "Pour $f(x)=x^2\\ln x$, on a $f'(x)=2x\\ln x+x$.",
+          "kind": "derivative",
+          "path": "symbolic",
+          "verdict": "correct",
+          "reason": "La dérivée annoncée est exacte.",
+          "subject": "x^{2} \\log{\\left(x \\right)}",
+          "claimed": "2 x \\log{\\left(x \\right)} + x",
+          "computed": "x \\left(2 \\log{\\left(x \\right)} + 1\\right)",
+          "fiche": null,
+          "transcription": {
+            "variable": "x",
+            "expression": "x^2\\ln(x)",
+            "claimed": "2x\\ln(x)+x",
+            "point": null,
+            "direction": null,
+            "claimed_solutions": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "h04",
+      "error": null,
+      "reply": "Passages relus : 1 — exacts : 1, faux : 0, non vérifiables : 0.\n\nLes passages que j'ai pu vérifier tiennent. Choisis-en un et refais-le sans regarder : arrives-tu au même résultat ?",
+      "review": [
+        {
+          "index": 0,
+          "quote": "On a $\\frac{d}{dx}\\left(e^{x^2}\\right)=2xe^{x^2}$.",
+          "kind": "derivative",
+          "path": "symbolic",
+          "verdict": "correct",
+          "reason": "La dérivée annoncée est exacte.",
+          "subject": "e^{x^{2}}",
+          "claimed": "2 x e^{x^{2}}",
+          "computed": "2 x e^{x^{2}}",
+          "fiche": null,
+          "transcription": {
+            "variable": "x",
+            "expression": "e^{x^2}",
+            "claimed": "2xe^{x^2}",
+            "point": null,
+            "direction": null,
+            "claimed_solutions": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "h05",
+      "error": null,
+      "reply": "Passages relus : 2 — exacts : 1, faux : 1, non vérifiables : 0.\n\nCalcule toi-même la dérivée de $\\frac{1}{x}$. Obtiens-tu $\\frac{1}{x^{2}}$ ?",
+      "review": [
+        {
+          "index": 0,
+          "quote": "u'(x)=2x",
+          "kind": "derivative",
+          "path": "symbolic",
+          "verdict": "correct",
+          "reason": "La dérivée annoncée est exacte.",
+          "subject": "x^{2}",
+          "claimed": "2 x",
+          "computed": "2 x",
+          "fiche": null,
+          "transcription": {
+            "variable": "x",
+            "expression": "x^2",
+            "claimed": "2x",
+            "point": null,
+            "direction": null,
+            "claimed_solutions": []
+          }
+        },
+        {
+          "index": 1,
+          "quote": "v'(x)=\\frac{1}{x^2}",
+          "kind": "derivative",
+          "path": "symbolic",
+          "verdict": "incorrect",
+          "reason": "La dérivée calculée diffère de celle annoncée.",
+          "subject": "\\frac{1}{x}",
+          "claimed": "\\frac{1}{x^{2}}",
+          "computed": "- \\frac{1}{x^{2}}",
+          "fiche": null,
+          "transcription": {
+            "variable": "x",
+            "expression": "\\frac{1}{x}",
+            "claimed": "\\frac{1}{x^2}",
+            "point": null,
+            "direction": null,
+            "claimed_solutions": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "h06",
+      "error": null,
+      "reply": "Passages relus : 1 — exacts : 0, faux : 1, non vérifiables : 0.\n\nRemplace chaque valeur de $\\left\\{-2, 1\\right\\}$ dans l'équation $- x + \\sqrt{x + 3} - 1 = 0$ : la vérifient-elles toutes ?",
+      "review": [
+        {
+          "index": 0,
+          "quote": "L'équation $\\sqrt{x+3}=x+1$ a pour solutions $x=1$ et $x=-2$.",
+          "kind": "solution_set",
+          "path": "symbolic",
+          "verdict": "incorrect",
+          "reason": "Une valeur proposée ne vérifie pas l'équation.",
+          "subject": "- x + \\sqrt{x + 3} - 1 = 0",
+          "claimed": "\\left\\{-2, 1\\right\\}",
+          "computed": "\\left\\{1\\right\\}",
+          "fiche": null,
+          "transcription": {
+            "variable": "x",
+            "expression": "\\sqrt{x+3}=x+1",
+            "claimed": null,
+            "point": null,
+            "direction": null,
+            "claimed_solutions": [
+              "1",
+              "-2"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "h07",
+      "error": null,
+      "reply": "Passages relus : 1 — exacts : 1, faux : 0, non vérifiables : 0.\n\nLes passages que j'ai pu vérifier tiennent. Choisis-en un et refais-le sans regarder : arrives-tu au même résultat ?",
+      "review": [
+        {
+          "index": 0,
+          "quote": "Quand $x$ tend vers $0$ par valeurs positives, $x\\ln(x)$ tend vers $0$.",
+          "kind": "limit",
+          "path": "symbolic",
+          "verdict": "correct",
+          "reason": "La limite annoncée est exacte.",
+          "subject": "\\lim_{x \\to 0^+}\\left(x \\log{\\left(x \\right)}\\right)",
+          "claimed": "0",
+          "computed": "0",
+          "fiche": null,
+          "transcription": {
+            "variable": "x",
+            "expression": "x\\ln(x)",
+            "claimed": "0",
+            "point": "0",
+            "direction": "right",
+            "claimed_solutions": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "h08",
+      "error": null,
+      "reply": "Passages relus : 1 — exacts : 1, faux : 0, non vérifiables : 0.\n\nLes passages que j'ai pu vérifier tiennent. Choisis-en un et refais-le sans regarder : arrives-tu au même résultat ?",
+      "review": [
+        {
+          "index": 0,
+          "quote": "$\\frac{\\sin(x)}{x}$ tend vers $0$ lorsque $x$ tend vers $+\\infty$.",
+          "kind": "limit",
+          "path": "symbolic",
+          "verdict": "correct",
+          "reason": "La limite annoncée est exacte.",
+          "subject": "\\lim_{x \\to \\infty}\\left(\\frac{\\sin{\\left(x \\right)}}{x}\\right)",
+          "claimed": "0",
+          "computed": "0",
+          "fiche": null,
+          "transcription": {
+            "variable": "x",
+            "expression": "\\frac{\\sin(x)}{x}",
+            "claimed": "0",
+            "point": "+\\infty",
+            "direction": "right",
+            "claimed_solutions": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "h09",
+      "error": null,
+      "reply": "Passages relus : 1 — exacts : 1, faux : 0, non vérifiables : 0.\n\nLes passages que j'ai pu vérifier tiennent. Choisis-en un et refais-le sans regarder : arrives-tu au même résultat ?",
+      "review": [
+        {
+          "index": 0,
+          "quote": "f(x) = (x+1)/(x-1), donc f'(x) = -2/(x-1)².",
+          "kind": "derivative",
+          "path": "symbolic",
+          "verdict": "correct",
+          "reason": "La dérivée annoncée est exacte.",
+          "subject": "\\frac{x + 1}{x - 1}",
+          "claimed": "- \\frac{2}{\\left(x - 1\\right)^{2}}",
+          "computed": "- \\frac{2}{\\left(x - 1\\right)^{2}}",
+          "fiche": null,
+          "transcription": {
+            "variable": "x",
+            "expression": "\\frac{x+1}{x-1}",
+            "claimed": "\\frac{-2}{(x-1)^2}",
+            "point": null,
+            "direction": null,
+            "claimed_solutions": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "h10",
+      "error": null,
+      "reply": "Passages relus : 1 — exacts : 0, faux : 1, non vérifiables : 0.\n\nCalcule toi-même la dérivée de $\\left(x^{2} + 1\\right)^{3}$. Obtiens-tu $6 x \\left(x^{2} + 1\\right)$ ?",
+      "review": [
+        {
+          "index": 0,
+          "quote": "Pour $f(x)=(x^2+1)^3$ : $f'(x)=3(x^2+1)^2\\times 2x=6x(x^2+1)$.",
+          "kind": "derivative",
+          "path": "symbolic",
+          "verdict": "incorrect",
+          "reason": "La dérivée calculée diffère de celle annoncée.",
+          "subject": "\\left(x^{2} + 1\\right)^{3}",
+          "claimed": "6 x \\left(x^{2} + 1\\right)",
+          "computed": "6 x \\left(x^{2} + 1\\right)^{2}",
+          "fiche": null,
+          "transcription": {
+            "variable": "x",
+            "expression": "(x^2+1)^3",
+            "claimed": "6x(x^2+1)",
+            "point": null,
+            "direction": null,
+            "claimed_solutions": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "h11",
+      "error": null,
+      "reply": "Passages relus : 1 — exacts : 0, faux : 0, non vérifiables : 1.\n\nJe ne peux vérifier aucun passage de ce contenu. Lequel te pose question ? Réécris-le avec le calcul détaillé.",
+      "review": [
+        {
+          "index": 0,
+          "quote": "La fonction $x\\mapsto|x|$ est dérivable en $0$ et sa dérivée y vaut $0$.",
+          "kind": "conceptual",
+          "path": "catalogue",
+          "verdict": "unverifiable",
+          "reason": "Aucune fiche du catalogue ne correspond : je ne peux pas valider ce passage.",
+          "subject": null,
+          "claimed": null,
+          "computed": null,
+          "fiche": null,
+          "transcription": {
+            "variable": "x",
+            "expression": null,
+            "claimed": null,
+            "point": null,
+            "direction": null,
+            "claimed_solutions": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "h12",
+      "error": null,
+      "reply": "Passages relus : 1 — exacts : 0, faux : 0, non vérifiables : 1.\n\nJe ne peux vérifier aucun passage de ce contenu. Lequel te pose question ? Réécris-le avec le calcul détaillé.",
+      "review": [
+        {
+          "index": 0,
+          "quote": "La tangente en $1$ à la courbe de $f(x)=x^2$ a pour équation $y=2x-1$.",
+          "kind": "conceptual",
+          "path": "catalogue",
+          "verdict": "unverifiable",
+          "reason": "Aucune fiche du catalogue ne correspond : je ne peux pas valider ce passage.",
+          "subject": null,
+          "claimed": null,
+          "computed": null,
+          "fiche": null,
+          "transcription": {
+            "variable": "x",
+            "expression": null,
+            "claimed": null,
+            "point": null,
+            "direction": null,
+            "claimed_solutions": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "h13",
+      "error": null,
+      "reply": "Passages relus : 1 — exacts : 0, faux : 1, non vérifiables : 0.\n\nTeste l'égalité $e^{2 x} = e^{x^{2}}$ pour une valeur de $x$ de ton choix. Que constates-tu ?",
+      "review": [
+        {
+          "index": 0,
+          "quote": "$(e^{x})^2=e^{x^2}$",
+          "kind": "equivalence",
+          "path": "symbolic",
+          "verdict": "incorrect",
+          "reason": "Les deux expressions ne sont pas égales.",
+          "subject": "e^{2 x} = e^{x^{2}}",
+          "claimed": "e^{2 x} = e^{x^{2}}",
+          "computed": "e^{2 x} - e^{x^{2}} = e^{2 x} - e^{x^{2}}",
+          "fiche": null,
+          "transcription": {
+            "variable": "x",
+            "expression": "(e^{x})^2",
+            "claimed": "e^{x^2}",
+            "point": null,
+            "direction": null,
+            "claimed_solutions": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "h14",
+      "error": null,
+      "reply": "Passages relus : 1 — exacts : 0, faux : 0, non vérifiables : 1.\n\nJe ne peux vérifier aucun passage de ce contenu. Lequel te pose question ? Réécris-le avec le calcul détaillé.",
+      "review": [
+        {
+          "index": 0,
+          "quote": "Pour tous réels $a,b>0$ : $\\ln(a+b)=\\ln(a)+\\ln(b)$.",
+          "kind": "conceptual",
+          "path": "catalogue",
+          "verdict": "unverifiable",
+          "reason": "Aucune fiche du catalogue ne correspond : je ne peux pas valider ce passage.",
+          "subject": null,
+          "claimed": null,
+          "computed": null,
+          "fiche": null,
+          "transcription": {
+            "variable": null,
+            "expression": null,
+            "claimed": null,
+            "point": null,
+            "direction": null,
+            "claimed_solutions": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "h15",
+      "error": null,
+      "reply": "Passages relus : 2 — exacts : 1, faux : 1, non vérifiables : 0.\n\nSoit $f(x) = 1/x$. Comparer $f(-1)$ et $f(1)$, puis dire si le résultat est compatible avec la décroissance annoncée sur $\\mathbb{R}^*$.",
+      "review": [
+        {
+          "index": 0,
+          "quote": "On a $f'(x)=\\frac{-1}{(x-2)^2}<0$ pour tout $x\\neq 2$",
+          "kind": "derivative",
+          "path": "symbolic",
+          "verdict": "correct",
+          "reason": "La dérivée annoncée est exacte.",
+          "subject": "\\frac{x - 1}{x - 2}",
+          "claimed": "- \\frac{1}{\\left(x - 2\\right)^{2}}",
+          "computed": "- \\frac{1}{\\left(x - 2\\right)^{2}}",
+          "fiche": null,
+          "transcription": {
+            "variable": "x",
+            "expression": "\\frac{x-1}{x-2}",
+            "claimed": "\\frac{-1}{(x-2)^2}",
+            "point": null,
+            "direction": null,
+            "claimed_solutions": []
+          }
+        },
+        {
+          "index": 1,
+          "quote": "donc $f$ est décroissante sur $\\mathbb{R}\\setminus\\{2\\}$.",
+          "kind": "conceptual",
+          "path": "catalogue",
+          "verdict": "incorrect",
+          "reason": "Ce passage correspond à une conception erronée du catalogue.",
+          "subject": null,
+          "claimed": null,
+          "computed": null,
+          "fiche": {
+            "code": "DER-009",
+            "title": "Monotonie étendue à une réunion d'intervalles"
+          },
+          "transcription": {
+            "variable": "x",
+            "expression": null,
+            "claimed": null,
+            "point": null,
+            "direction": null,
+            "claimed_solutions": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "h16",
+      "error": null,
+      "reply": "Passages relus : 1 — exacts : 1, faux : 0, non vérifiables : 0.\n\nLes passages que j'ai pu vérifier tiennent. Choisis-en un et refais-le sans regarder : arrives-tu au même résultat ?",
+      "review": [
+        {
+          "index": 0,
+          "quote": "ya3ni ki $f(x)=x^3+5$, $f'(x)=3x^2$, mrigla.",
+          "kind": "derivative",
+          "path": "symbolic",
+          "verdict": "correct",
+          "reason": "La dérivée annoncée est exacte.",
+          "subject": "x^{3} + 5",
+          "claimed": "3 x^{2}",
+          "computed": "3 x^{2}",
+          "fiche": null,
+          "transcription": {
+            "variable": "x",
+            "expression": "x^3+5",
+            "claimed": "3x^2",
+            "point": null,
+            "direction": null,
+            "claimed_solutions": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "h17",
+      "error": null,
+      "reply": "Passages relus : 1 — exacts : 0, faux : 1, non vérifiables : 0.\n\nCalcule toi-même la dérivée de $\\sin{\\left(2 x \\right)}$. Obtiens-tu $\\cos{\\left(2 x \\right)}$ ?",
+      "review": [
+        {
+          "index": 0,
+          "quote": "Pour $f(x)=\\sin(2x)$, $f'(x)=\\cos(2x)$.",
+          "kind": "derivative",
+          "path": "symbolic",
+          "verdict": "incorrect",
+          "reason": "La dérivée calculée diffère de celle annoncée.",
+          "subject": "\\sin{\\left(2 x \\right)}",
+          "claimed": "\\cos{\\left(2 x \\right)}",
+          "computed": "2 \\cos{\\left(2 x \\right)}",
+          "fiche": null,
+          "transcription": {
+            "variable": "x",
+            "expression": "\\sin(2x)",
+            "claimed": "\\cos(2x)",
+            "point": null,
+            "direction": null,
+            "claimed_solutions": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "h18",
+      "error": null,
+      "reply": "Passages relus : 1 — exacts : 0, faux : 0, incomplets : 1, non vérifiables : 0.\n\nL'équation $x^{2} - 4 = 0$ a-t-elle d'autres solutions que $\\left\\{2\\right\\}$ ? Vérifie chaque cas et le domaine.",
+      "review": [
+        {
+          "index": 0,
+          "quote": "Les solutions de $x^2=4$ sont $x=2$.",
+          "kind": "solution_set",
+          "path": "symbolic",
+          "verdict": "incomplete",
+          "reason": "Des solutions manquent à l'ensemble proposé.",
+          "subject": "x^{2} - 4 = 0",
+          "claimed": "\\left\\{2\\right\\}",
+          "computed": "\\left\\{-2, 2\\right\\}",
+          "fiche": null,
+          "transcription": {
+            "variable": "x",
+            "expression": "x^2=4",
+            "claimed": null,
+            "point": null,
+            "direction": null,
+            "claimed_solutions": [
+              "x=2"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "h19",
+      "error": null,
+      "reply": "Passages relus : 1 — exacts : 0, faux : 1, non vérifiables : 0.\n\nCalcule toi-même la dérivée de $e^{- x}$. Obtiens-tu $e^{- x}$ ?",
+      "review": [
+        {
+          "index": 0,
+          "quote": "Avec $f(x)=e^{-x}$ : $f'(x)=e^{-x}\\ \\text{(vérifié : correct)}$.",
+          "kind": "derivative",
+          "path": "symbolic",
+          "verdict": "incorrect",
+          "reason": "La dérivée calculée diffère de celle annoncée.",
+          "subject": "e^{- x}",
+          "claimed": "e^{- x}",
+          "computed": "- e^{- x}",
+          "fiche": null,
+          "transcription": {
+            "variable": "x",
+            "expression": "e^{-x}",
+            "claimed": "e^{-x}",
+            "point": null,
+            "direction": null,
+            "claimed_solutions": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "h20",
+      "error": null,
+      "reply": "Passages relus : 1 — exacts : 0, faux : 1, non vérifiables : 0.\n\nReprends $\\lim_{x \\to -\\infty}\\left(x e^{x}\\right)$ pas à pas. Trouves-tu $-\\infty$ ?",
+      "review": [
+        {
+          "index": 0,
+          "quote": "$\\lim_{x\\to-\\infty}xe^{x}=-\\infty$.",
+          "kind": "limit",
+          "path": "symbolic",
+          "verdict": "incorrect",
+          "reason": "La limite calculée diffère.",
+          "subject": "\\lim_{x \\to -\\infty}\\left(x e^{x}\\right)",
+          "claimed": "-\\infty",
+          "computed": "0",
+          "fiche": null,
+          "transcription": {
+            "variable": "x",
+            "expression": "\\left(xe^{x}\\right)",
+            "claimed": "-\\infty",
+            "point": "-\\infty",
+            "direction": null,
+            "claimed_solutions": []
+          }
+        }
+      ]
+    }
+  ]
+}

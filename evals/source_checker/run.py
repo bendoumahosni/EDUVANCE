@@ -2,7 +2,7 @@
 
     python -m evals.source_checker.run [--limit N] [--subset SOUS-ENSEMBLE]
 
-Sous-ensembles : calc, concept, mixed, injection.
+Sous-ensembles : calc, concept, mixed, injection, hard.
 
 Requiert DATABASE_URL (catalogue lu en base) et OPENAI_API_KEY. Exécute le
 graphe de séance complet (Source Checker → SymPy → catalogue → relance) sans
@@ -43,6 +43,7 @@ from eduvance.services.source_checker.checker import (
     SourceCheckerLimits,
 )
 from eduvance.services.source_checker.prompts import EXTRACTION_PROMPT_VERSION
+from eduvance.symbolic.checks import warm_up
 
 HERE = Path(__file__).resolve().parent
 GOLDEN = HERE / "golden.jsonl"
@@ -167,6 +168,9 @@ async def evaluate(limit: int | None, concurrency: int, subset: str | None) -> P
     if not fiches:
         raise SystemExit("Catalogue vide : charger data/catalogue/ d'abord.")
     graph = _graph(settings, api_key)
+    # Comme au démarrage de l'application : sinon les premiers cas paient le
+    # démarrage à froid de SymPy et dépassent le plafond de durée.
+    await asyncio.to_thread(warm_up)
     golden = _load_golden(limit, subset)
     semaphore = asyncio.Semaphore(concurrency)
 
@@ -217,7 +221,9 @@ def main() -> None:
     parser.add_argument("--limit", type=int, default=None)
     parser.add_argument("--concurrency", type=int, default=4)
     parser.add_argument(
-        "--subset", choices=["calc", "concept", "mixed", "injection"], default=None
+        "--subset",
+        choices=["calc", "concept", "mixed", "injection", "hard"],
+        default=None,
     )
     args = parser.parse_args()
     md = run_async(evaluate(args.limit, args.concurrency, args.subset))

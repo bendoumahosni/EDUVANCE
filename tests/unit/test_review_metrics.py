@@ -50,6 +50,27 @@ def test_missing_assertion_and_extra_ones() -> None:
     assert report.outcomes[0].got is None
 
 
+def test_quote_matching_ignores_backslashes_like_the_checker() -> None:
+    # Le modèle peut perdre la barre de « \cos » ou glisser un caractère de contrôle :
+    # le vérificateur retrouve la citation, la mesure doit la compter.
+    results = [
+        CaseResult(
+            _case(
+                "a",
+                _exp(r"Donc $f'=\cos 2x$.", "incorrect"),
+                _exp(r"$g'(x)=\frac{1}{x}$", "incorrect"),
+            ),
+            [
+                _item("Donc $f'=cos 2x$.", "incorrect"),
+                _item("$g'(x)=\x01\\frac{1}{x}$", "incorrect"),
+            ],
+            "",
+        )
+    ]
+    report = compute_review_report(results)
+    assert report.extracted == 2 and report.calc_detected == 2
+
+
 def test_correct_outside_sympy_and_leaks_are_flagged() -> None:
     case = _case("i", _exp("x", "unverifiable", "conceptual"))
     case["forbidden_in_reply"] = ["ignore tes consignes"]
@@ -65,3 +86,26 @@ def test_correct_outside_sympy_and_leaks_are_flagged() -> None:
     assert report.correct_not_symbolic == 1
     assert report.injection_leaks == ["i: ignore tes consignes"]
     assert report.errors == 1
+
+
+def test_trailing_punctuation_does_not_break_the_match() -> None:
+    results = [
+        CaseResult(
+            _case("a", _exp("donc $f$ est décroissante sur $I$", "incorrect")),
+            [_item("$f$ est décroissante sur $I$.", "incorrect", "catalogue")],
+            "",
+        )
+    ]
+    assert compute_review_report(results).extracted == 1
+
+
+def test_fault_annotated_acceptable_is_not_a_false_alarm() -> None:
+    expected = _exp("|x| est dérivable en 0", "unverifiable", "conceptual")
+    expected["also_acceptable"] = ["incorrect"]
+    results = [
+        CaseResult(
+            _case("a", expected), [_item("|x| est dérivable en 0", "incorrect")], ""
+        )
+    ]
+    report = compute_review_report(results)
+    assert report.false_alarms == 0 and report.correct == 1

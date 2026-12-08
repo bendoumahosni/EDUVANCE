@@ -51,6 +51,8 @@ class AssertionReview(TypedDict):
     claimed: str | None
     computed: str | None
     fiche: FicheRef | None
+    # Ce que le modèle a transcrit (expression, valeur annoncée…), pour l'audit.
+    transcription: dict[str, JsonValue] | None
 
 
 class SessionState(TypedDict, total=False):

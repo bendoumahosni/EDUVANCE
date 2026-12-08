@@ -30,8 +30,19 @@ _UNEVALUATED = (sp.Derivative, sp.Integral, sp.Limit)
 _FORBIDDEN = (sp.factorial, sp.Sum, sp.Product)
 
 
+# « f(x) = … », « f'(x) = … », « f' = … », « y = … » en tête d'une expression.
+_DEFINITION = re.compile(r"^\s*[a-zA-Z]'{0,2}\s*(\(\s*[a-z]\s*\))?\s*=(?P<rest>[^=]+)$")
+
+
 class UnparseableError(ValueError):
     """Expression illisible, ambiguë ou hors des bornes : non vérifiable."""
+
+
+def strip_definition(latex: str) -> str:
+    """`f(x)=x^3+5` → `x^3+5`. Le nom de la fonction n'est pas l'expression ;
+    le transcripteur le recopie parfois. Une seule égalité, nom à gauche."""
+    match = _DEFINITION.match(latex.strip().strip("$"))
+    return match.group("rest") if match else latex
 
 
 def parse_variable(name: str | None) -> sp.Symbol:
@@ -41,8 +52,39 @@ def parse_variable(name: str | None) -> sp.Symbol:
     return sp.Symbol(name, real=True)
 
 
+# Pure notation, sans portée mathématique : réécrite avant l'analyse, car le
+# parseur ANTLR ne la connaît pas (évaluation du 8/12).
+_SIZED_DELIMITER = re.compile(
+    r"\\(?:left|right|big|Big|bigg|Bigg)\s*(\.|\\?[()\[\]|{}])"
+)
+_NOTATION = (
+    (r"\displaystyle", ""),
+    (r"\textstyle", ""),
+    (r"\mathrm{e}", "e"),
+    (r"\operatorname{e}", "e"),
+    (r"\operatorname{ln}", r"\ln"),
+    (r"\operatorname{exp}", r"\exp"),
+    ("²", "^{2}"),
+    ("³", "^{3}"),
+    ("−", "-"),  # signe moins typographique
+    ("×", r"\times "),
+    ("·", r"\cdot "),
+)
+
+
+def normalize_notation(latex: str) -> str:
+    """`\\left( … \\right)` → `( … )`, `\\mathrm{e}` → `e`, `x²` → `x^{2}`…"""
+    # `\left.` est un délimiteur invisible : il disparaît.
+    text = _SIZED_DELIMITER.sub(
+        lambda m: "" if m.group(1) == "." else m.group(1), latex
+    )
+    for old, new in _NOTATION:
+        text = text.replace(old, new)
+    return text
+
+
 def _guard(latex: str) -> str:
-    text = latex.strip().strip("$").strip()
+    text = normalize_notation(latex).strip().strip("$").strip()
     if not text:
         raise UnparseableError("Expression vide.")
     if len(text) > MAX_LATEX_CHARS:
@@ -146,7 +188,21 @@ def _finish(tree: sp.Basic, variable: sp.Symbol) -> sp.Expr:
 
 def parse_expr(latex: str, variable: sp.Symbol) -> sp.Expr:
     """Expression d'une seule variable réelle, ou `UnparseableError`."""
-    return _finish(_read(latex), variable)
+    return _finish(_read(strip_definition(latex)), variable)
+
+
+def parse_chain(latex: str, variable: sp.Symbol) -> list[sp.Expr]:
+    """`a = b = c` → [a, b, c] : chaque membre d'une chaîne d'égalités.
+
+    Un nom de fonction en tête (`f'(x) = …`) n'est pas un membre. Une chaîne
+    juste au début et fausse à la fin reste fausse : chaque membre compte.
+    """
+    members = normalize_notation(latex).strip().strip("$").split("=")
+    if len(members) > 1 and _DEFINITION.match(f"{members[0]}=0"):
+        members = members[1:]
+    if not all(m.strip() for m in members):
+        raise UnparseableError("Chaîne d'égalités incomplète.")
+    return [parse_expr(m, variable) for m in members]
 
 
 def parse_equation(latex: str, variable: sp.Symbol) -> sp.Expr:

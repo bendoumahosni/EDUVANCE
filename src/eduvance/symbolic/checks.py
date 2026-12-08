@@ -12,6 +12,7 @@ import sympy as sp
 
 from eduvance.symbolic.parsing import (
     UnparseableError,
+    parse_chain,
     parse_equation,
     parse_expr,
     parse_variable,
@@ -73,29 +74,43 @@ def equal(a: sp.Expr, b: sp.Expr, x: sp.Symbol) -> bool | None:
     return True if agreeing >= _MIN_AGREEING else None
 
 
+def warm_up() -> None:
+    """Paie une fois le démarrage à froid du lecteur LaTeX et de simplify.
+
+    Sans cela, le premier contenu vérifié après un démarrage peut dépasser le
+    plafond de durée du calcul et basculer à tort en abstention."""
+    check_derivative("x^2", "2x", "x")
+    check_limit("\\frac{1}{x}", "\\infty", "0", "x", None)
+
+
 def check_derivative(
     function: str, claimed: str, variable: str | None
 ) -> SymbolicCheck:
     try:
         x = parse_variable(variable)
-        f, g = parse_expr(function, x), parse_expr(claimed, x)
+        f = parse_expr(function, x)
+        members = parse_chain(claimed, x)
     except UnparseableError as exc:
         return _unverifiable(str(exc))
     derivative = sp.simplify(sp.diff(f, x))
+    verdicts = [equal(derivative, g, x) for g in members]
+    # Membre affiché : le premier faux s'il y en a un, sinon le résultat final.
+    shown = next(
+        (g for g, v in zip(members, verdicts, strict=True) if v is False),
+        members[-1],
+    )
     latex = {
         "subject": sp.latex(f),
-        "claimed": sp.latex(g),
+        "claimed": sp.latex(shown),
         "computed": sp.latex(derivative),
     }
-    match equal(derivative, g, x):
-        case True:
-            return SymbolicCheck("correct", "La dérivée annoncée est exacte.", **latex)
-        case False:
-            return SymbolicCheck(
-                "incorrect", "La dérivée calculée diffère de celle annoncée.", **latex
-            )
-        case None:
-            return _unverifiable(_UNDECIDED)
+    if False in verdicts:
+        return SymbolicCheck(
+            "incorrect", "La dérivée calculée diffère de celle annoncée.", **latex
+        )
+    if None in verdicts:
+        return _unverifiable(_UNDECIDED)
+    return SymbolicCheck("correct", "La dérivée annoncée est exacte.", **latex)
 
 
 def check_equivalence(lhs: str, rhs: str, variable: str | None) -> SymbolicCheck:

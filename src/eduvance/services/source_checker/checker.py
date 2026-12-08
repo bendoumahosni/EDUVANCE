@@ -35,11 +35,17 @@ from eduvance.symbolic.checks import (
     check_equivalence,
     check_limit,
     check_solution_set,
+    warm_up,
 )
 
 logger = logging.getLogger(__name__)
 
-_SPACES = re.compile(r"[\s$]+")
+# Ignorés à la comparaison : espaces, `$`, barres obliques inverses et
+# caractères de contrôle. Le transcripteur remplace parfois `\c` par un
+# caractère de contrôle (évaluation du 8/12) ; la provenance du passage reste
+# établie, son exactitude n'est de toute façon jamais jugée sur la citation.
+_IGNORED = re.compile(r"[\s$\\\x00-\x1f\x7f]+")
+_CONTROL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f]")
 _MISSING = "Le contenu ne donne pas tous les éléments du calcul."
 
 
@@ -57,14 +63,19 @@ class SourceCheckerLimits:
     max_quote_chars: int = 500
 
 
-def _normalize(text: str) -> str:
-    """Comparaison tolérante aux espaces et aux délimiteurs `$`."""
-    return _SPACES.sub("", text)
+def normalize_quote(text: str) -> str:
+    """Forme de comparaison d'une citation (partagée avec l'évaluation)."""
+    return _IGNORED.sub("", text)
+
+
+def clean_quote(quote: str) -> str:
+    """Citation affichable : caractères de contrôle retirés."""
+    return _CONTROL.sub("", quote)
 
 
 def quote_found(quote: str, content: str) -> bool:
-    needle = _normalize(quote)
-    return bool(needle) and needle in _normalize(content)
+    needle = normalize_quote(quote)
+    return bool(needle) and needle in normalize_quote(content)
 
 
 def _symbolic(assertion: ExtractedAssertion) -> Callable[[], SymbolicCheck] | None:
@@ -99,7 +110,7 @@ def _review(
 ) -> AssertionReview:
     return {
         "index": index,
-        "quote": assertion.quote,
+        "quote": clean_quote(assertion.quote),
         "kind": assertion.kind,
         "path": path,
         "verdict": verdict,
@@ -108,6 +119,15 @@ def _review(
         "claimed": check.claimed if check else None,
         "computed": check.computed if check else None,
         "fiche": None,
+        # Transcription du modèle, gardée pour l'audit : ce que SymPy a lu.
+        "transcription": {
+            "variable": assertion.variable,
+            "expression": assertion.expression,
+            "claimed": assertion.claimed,
+            "point": assertion.point,
+            "direction": assertion.direction,
+            "claimed_solutions": list(assertion.claimed_solutions),
+        },
     }
 
 
@@ -121,6 +141,10 @@ class SourceChecker:
         self._classifier = classifier
         self._limits = limits
         self.source = f"source_checker/{EXTRACTION_PROMPT_VERSION}/{model_name}"
+
+    async def warm_up(self) -> None:
+        """À appeler au démarrage : le premier calcul SymPy est lent à froid."""
+        await asyncio.to_thread(warm_up)
 
     async def check(self, *, statement: str, content: str) -> list[AssertionReview]:
         """Assertions du contenu et leur verdict. Ne reçoit que des

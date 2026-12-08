@@ -100,6 +100,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         app.state.diagnostic_agent = None
         app.state.session_graph = None
         if classifier is not None and checker is not None:
+            await checker.warm_up()
             diagnostic = build_diagnostic_agent(settings, classifier)
             app.state.diagnostic_agent = diagnostic
             app.state.session_graph = SessionGraph(

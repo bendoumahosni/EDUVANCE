@@ -325,7 +325,10 @@ class SessionGraph:
         diagnoses = await asyncio.gather(
             *(
                 self._diagnostic.classify_assertion(
-                    statement=state["statement"], assertion=r["quote"], fiches=fiches
+                    statement=state["statement"],
+                    assertion=r["quote"],
+                    context=state["production"],
+                    fiches=fiches,
                 )
                 for r in pending
             )

@@ -242,3 +242,17 @@ def test_neutralization_keeps_inequalities_intact() -> None:
         "si x < 2 et a<b, alors 0 <= f(x)"
     )
     assert neutralize_tags("<system>ok</system><br/>") == "[system]ok[/system][br/]"
+
+
+@pytest.mark.parametrize("payload", PAYLOADS)
+def test_assertion_context_stays_in_its_tag(payload: str) -> None:
+    benign = build_assertion_messages(
+        statement="", assertion="a", context="c", fiches=FICHES
+    )
+    attacked = build_assertion_messages(
+        statement="", assertion="a", context=payload, fiches=FICHES
+    )
+    assert _split(attacked)[0] == _split(benign)[0]
+    human = _split(attacked)[1]
+    assert human.count("</contexte>") == 1
+    assert human.rstrip().endswith("</affirmation>")
