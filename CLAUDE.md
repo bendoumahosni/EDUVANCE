@@ -10,22 +10,23 @@ Documents de référence : `docs/cahier-des-charges-v1.4.pdf`, `docs/catalogue.p
 
 ## Itération en cours
 
-**Itération 4 — SymPy et le mode « Comprends cette réponse ».** Outil de vérification
-symbolique. Mode 2 sur un périmètre fermé : les assertions calculables passent par SymPy,
-les assertions conceptuelles par le catalogue, le reste en abstention. Suite de tests
-d'injection (contenu importé par l'élève).
-Critère de fin : toute assertion calculable fausse est détectée (AC-10), et la suite
-d'injection passe à zéro échec (AC-14).
+**Itération 5 — Le RAG, et son évaluation.** Corpus de cours, découpage, pgvector et
+BM25 en recherche hybride, reranking, citation de la source sur chaque passage retourné.
+Critère de fin : recall@5 mesuré sur 30 questions, et la comparaison chiffrée entre
+vectoriel seul et hybride. Si l'hybride n'apporte rien, on le saura.
 
-Le piège : laisser le modèle juger un calcul. Une dérivée fausse se détecte
-mécaniquement (invariant 7).
+Le piège : faire du RAG pour sélectionner un exercice. C'est une requête SQL sur
+métadonnées (§9.4, invariant 11). Le RAG ne sert que sur le corpus de cours.
 
-Hors périmètre : RAG (itération 5) ; Langfuse et coût par séance (itération 6).
+Hors périmètre : Langfuse, coût et latence par séance (itération 6) ; interface
+(itération 7).
 
 Terminées : itération 1 (jumeau, journal, projection, rejeu) ; itération 2 (Diagnostic,
 40 cas d'évaluation dans `evals/diagnostic/golden.jsonl`, 0 faux positif par fiche) ;
 itération 3 (Tuteur, routage déterministe, séances persistées par checkpointer
-Postgres, AC-7 ; tout ce qui suit le diagnostic s'inscrit en `assisted`).
+Postgres, AC-7 ; tout ce qui suit le diagnostic s'inscrit en `assisted`) ; itération 4
+(outil SymPy, Source Checker, mode « Comprends cette réponse », AC-10 et AC-14 ; mesure
+dans `evals/source_checker/`, garanties à 0).
 
 Mettre cette section à jour à chaque changement d'itération.
 
