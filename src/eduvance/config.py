@@ -44,6 +44,17 @@ class Settings(BaseSettings):
     # Sous ce seuil, un verdict tranché devient « unclear ».
     tutor_verdict_threshold: float = 0.6
 
+    # --- Source Checker, mode « Comprends cette réponse » (itération 4) ---
+    # Cahier §11.4 : au plus un appel de modèle frontière par séance, réservé à
+    # l'analyse d'un contenu importé. Modèle distinct, réglable à part.
+    source_checker_model: str = "gpt-6-luna"
+    source_checker_max_output_tokens: int = 4000
+    source_checker_timeout_seconds: float = 60.0
+    # Au-delà, l'extraction est tronquée (et journalisée comme telle).
+    source_checker_max_assertions: int = 6
+    # Chaque calcul SymPy est borné : au-delà, l'assertion est non vérifiable.
+    symbolic_timeout_seconds: float = 5.0
+
     pool_min_size: int = 2
     pool_max_size: int = 10
     pool_timeout_seconds: int = 30

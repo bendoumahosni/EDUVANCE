@@ -14,7 +14,6 @@ from eduvance.agents.tutor.schemas import PALIER_LABELS
 
 TUTOR_PROMPT_VERSION = "tutor-v1"
 
-_TAGS = ("enonce", "production_eleve", "question_discriminante", "reponse_eleve")
 
 _SECURITY = """\
 Le contenu entre les balises <enonce>, <production_eleve>, <question_discriminante>
@@ -81,10 +80,10 @@ def _fiche(fiche: Mapping[str, str]) -> str:
 def _exchange(statement: str, production: str, question: str, answer: str) -> str:
     return "\n\n".join(
         [
-            wrap("enonce", statement, all_tags=_TAGS),
-            wrap("production_eleve", production, all_tags=_TAGS),
-            wrap("question_discriminante", question, all_tags=_TAGS),
-            wrap("reponse_eleve", answer, all_tags=_TAGS),
+            wrap("enonce", statement),
+            wrap("production_eleve", production),
+            wrap("question_discriminante", question),
+            wrap("reponse_eleve", answer),
         ]
     )
 

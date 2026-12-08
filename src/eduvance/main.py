@@ -17,6 +17,10 @@ from eduvance.api.routers import diagnostics, events, health, sessions, twin
 from eduvance.config import Settings, get_settings
 from eduvance.db.pool import create_pool
 from eduvance.logging_setup import setup_logging
+from eduvance.services.source_checker.checker import (
+    SourceChecker,
+    SourceCheckerLimits,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -59,6 +63,27 @@ def build_tutor_agent(settings: Settings, classifier: OpenAIClassifier) -> Tutor
     )
 
 
+def build_source_checker(settings: Settings) -> SourceChecker | None:
+    """Source Checker sur son propre modèle, ou None sans clé de modèle."""
+    if not settings.openai_api_key:
+        return None
+    classifier = OpenAIClassifier(
+        model=settings.source_checker_model,
+        api_key=settings.openai_api_key,
+        max_output_tokens=settings.source_checker_max_output_tokens,
+        timeout_seconds=settings.source_checker_timeout_seconds,
+    )
+    return SourceChecker(
+        classifier,
+        SourceCheckerLimits(
+            timeout_seconds=settings.source_checker_timeout_seconds * 2 + 5,
+            symbolic_timeout_seconds=settings.symbolic_timeout_seconds,
+            max_assertions=settings.source_checker_max_assertions,
+        ),
+        settings.source_checker_model,
+    )
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     """Ouvre le pool et le checkpointer au démarrage, les ferme à l'arrêt."""
@@ -71,14 +96,16 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         await checkpointer.setup()
 
         classifier = build_classifier(settings)
+        checker = build_source_checker(settings)
         app.state.diagnostic_agent = None
         app.state.session_graph = None
-        if classifier is not None:
+        if classifier is not None and checker is not None:
             diagnostic = build_diagnostic_agent(settings, classifier)
             app.state.diagnostic_agent = diagnostic
             app.state.session_graph = SessionGraph(
                 diagnostic,
                 build_tutor_agent(settings, classifier),
+                checker,
                 checkpointer,
                 settings.diagnostic_model,
             )

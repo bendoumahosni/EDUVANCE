@@ -1,8 +1,16 @@
-"""Graphe de séance « Comprends ton erreur ».
+"""Graphe de séance : un routage en code, une seule voix côté élève.
+
+Mode « Comprends ton erreur » (explain_my_error) :
 
     diagnose ─┬─ fiche → ask_question (pause) → assess ─┬─ confirms → remediate
               │                                         ├─ refutes  → close_refuted
               └─ unclassified → close_unclassified      └─ unclear  → close_unclear
+
+Mode « Comprends cette réponse » (understand_answer), cahier §8 :
+
+    check_source ─┬─ rien à vérifier → close_nothing_to_review
+                  ├─ conceptuelles → classify_assertions → conclude_review
+                  └─ calculables seules → conclude_review
 
 - Le routage est porté par `routing.py` (code pur), jamais par le modèle.
 - `ask_question` interrompt le graphe : la séance attend la réponse de l'élève,
@@ -12,6 +20,7 @@
   le Tuteur ni son verdict ne touchent à l'estimation ou à la confiance.
 """
 
+import asyncio
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any
@@ -22,13 +31,17 @@ from langgraph.types import Command, interrupt
 
 from eduvance.agents.diagnostic.graph import DiagnosticAgent
 from eduvance.agents.diagnostic.prompts import PROMPT_VERSION
-from eduvance.agents.diagnostic.schemas import diagnosis_payload
+from eduvance.agents.diagnostic.schemas import UNCLASSIFIED, diagnosis_payload
+from eduvance.agents.session import review as review_text
+from eduvance.agents.session.ports import ContentChecker
 from eduvance.agents.session.routing import (
+    Mode,
     route_after_assessment,
     route_after_diagnosis,
+    route_after_source_check,
     route_entry,
 )
-from eduvance.agents.session.state import PlannedEvent, SessionState
+from eduvance.agents.session.state import AssertionReview, PlannedEvent, SessionState
 from eduvance.agents.tutor.agent import TutorAgent
 from eduvance.agents.tutor.prompts import TUTOR_PROMPT_VERSION
 from eduvance.catalogue.models import Misconception
@@ -59,6 +72,7 @@ class SessionTurn:
     awaiting_answer: bool
     reply: str
     planned_events: list[PlannedEvent]
+    review: list[AssertionReview] | None = None  # mode 2 seulement
 
 
 class SessionGraph:
@@ -66,11 +80,13 @@ class SessionGraph:
         self,
         diagnostic: DiagnosticAgent,
         tutor: TutorAgent,
+        checker: ContentChecker,
         checkpointer: BaseCheckpointSaver[Any],
         model_name: str,
     ) -> None:
         self._diagnostic = diagnostic
         self._tutor = tutor
+        self._checker = checker
         self._diagnostic_source = f"diagnostic/{PROMPT_VERSION}/{model_name}"
         self._tutor_source = f"tutor/{TUTOR_PROMPT_VERSION}/{model_name}"
 
@@ -82,8 +98,18 @@ class SessionGraph:
         graph.add_node("close_unclassified", self._close_unclassified)
         graph.add_node("close_refuted", self._close_refuted)
         graph.add_node("close_unclear", self._close_unclear)
+        graph.add_node("check_source", self._check_source)
+        graph.add_node("classify_assertions", self._classify_assertions)
+        graph.add_node("conclude_review", self._conclude_review)
+        graph.add_node("close_nothing_to_review", self._close_nothing_to_review)
 
-        graph.add_conditional_edges(START, route_entry, ["diagnose"])
+        graph.add_conditional_edges(START, route_entry, ["diagnose", "check_source"])
+        graph.add_conditional_edges(
+            "check_source",
+            route_after_source_check,
+            ["close_nothing_to_review", "classify_assertions", "conclude_review"],
+        )
+        graph.add_edge("classify_assertions", "conclude_review")
         graph.add_conditional_edges(
             "diagnose", route_after_diagnosis, ["ask_question", "close_unclassified"]
         )
@@ -98,6 +124,8 @@ class SessionGraph:
             "close_unclassified",
             "close_refuted",
             "close_unclear",
+            "conclude_review",
+            "close_nothing_to_review",
         ):
             graph.add_edge(terminal, END)
         # Any : les paramètres génériques de CompiledStateGraph varient d'une
@@ -113,9 +141,11 @@ class SessionGraph:
         statement: str,
         production: str,
         fiches: list[Misconception],
+        mode: Mode = "explain_my_error",
     ) -> SessionTurn:
+        """Ouvre une séance. En mode 2, `production` est le contenu importé."""
         state: SessionState = {
-            "mode": "explain_my_error",
+            "mode": mode,
             "statement": statement,
             "production": production,
             "fiches": [f.model_dump() for f in fiches],
@@ -151,6 +181,7 @@ class SessionGraph:
             awaiting_answer=False,
             reply=str(result["reply"]),
             planned_events=list(result.get("planned_events", [])),
+            review=result.get("review"),
         )
 
     # --- nœuds ---
@@ -275,3 +306,83 @@ class SessionGraph:
                 "palier": intervention["palier"] if intervention else 0,
             },
         }
+
+    # --- mode 2 : « Comprends cette réponse » ---
+
+    async def _check_source(self, state: SessionState) -> dict[str, Any]:
+        review = await self._checker.check(
+            statement=state["statement"], content=state["production"]
+        )
+        return {"review": review}
+
+    async def _classify_assertions(self, state: SessionState) -> dict[str, Any]:
+        """Voie conceptuelle : le catalogue ne peut établir qu'une erreur. Sans
+        fiche correspondante, l'assertion reste non vérifiable — jamais
+        « correcte » sur la foi d'un modèle."""
+        fiches = [Misconception.model_validate(f) for f in state["fiches"]]
+        titles = {f.code: f.title for f in fiches}
+        pending = [r for r in state["review"] if r["verdict"] == "pending"]
+        diagnoses = await asyncio.gather(
+            *(
+                self._diagnostic.classify_assertion(
+                    statement=state["statement"], assertion=r["quote"], fiches=fiches
+                )
+                for r in pending
+            )
+        )
+        resolved = {r["index"]: d for r, d in zip(pending, diagnoses, strict=True)}
+        review: list[AssertionReview] = []
+        for item in state["review"]:
+            diagnosis = resolved.get(item["index"])
+            if diagnosis is None:
+                review.append(item)
+            elif diagnosis.label == UNCLASSIFIED:
+                review.append(
+                    item
+                    | {
+                        "verdict": "unverifiable",
+                        "reason": "Aucune fiche du catalogue ne correspond : je ne "
+                        "peux pas valider ce passage.",
+                    }
+                )
+            else:
+                review.append(
+                    item
+                    | {
+                        "verdict": "incorrect",
+                        "reason": "Ce passage correspond à une conception erronée "
+                        "du catalogue.",
+                        "fiche": {
+                            "code": diagnosis.label,
+                            "title": titles[diagnosis.label],
+                        },
+                    }
+                )
+        return {"review": review}
+
+    async def _conclude_review(self, state: SessionState) -> dict[str, Any]:
+        review = state["review"]
+        questions = {f["code"]: f["discriminating_question"] for f in state["fiches"]}
+        message = review_text.reply(review, questions)
+        # Comprendre une réponse trouvée ailleurs n'est pas savoir la produire :
+        # toujours `assisted` (cahier §8.5). L'issue décrit le contenu relu, pas
+        # l'élève ; aucune conception erronée ne lui est attribuée.
+        event: PlannedEvent = {
+            "key": "review",
+            "kind": "assisted",
+            "outcome": "failure" if review_text.has_fault(review) else "success",
+            "misconception": None,
+            "occurred_at": _now(),
+            "source": self._checker.source,
+            "payload": {
+                "subject": "imported_content",
+                "statement": state["statement"],
+                "content": state["production"],
+                "assertions": review_text.to_json(review),
+                "question": review_text.follow_up_question(review, questions),
+            },
+        }
+        return {"reply": message, "planned_events": [event]}
+
+    async def _close_nothing_to_review(self, state: SessionState) -> dict[str, Any]:
+        return {"reply": review_text.REPLY_NOTHING_TO_REVIEW}

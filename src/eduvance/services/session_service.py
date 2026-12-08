@@ -11,6 +11,7 @@ from datetime import datetime
 from uuid import UUID
 
 from eduvance.agents.session.graph import SessionGraph, SessionTurn
+from eduvance.agents.session.routing import Mode
 from eduvance.agents.session.state import PlannedEvent
 from eduvance.db.pool import DictPool
 from eduvance.db.repositories.misconceptions import MisconceptionRepository
@@ -36,7 +37,8 @@ class SessionStart:
     student_id: UUID
     notion_id: str
     statement: str
-    production: str
+    production: str  # en mode 2 : le contenu importé
+    mode: Mode = "explain_my_error"
 
 
 class SessionService:
@@ -60,12 +62,13 @@ class SessionService:
             statement=request.statement,
             production=request.production,
             fiches=fiches,
+            mode=request.mode,
         )
         record = SessionRecord(
             id=request.session_id,
             student_id=request.student_id,
             notion_id=request.notion_id,
-            mode="explain_my_error",
+            mode=request.mode,
             status="awaiting_answer" if turn.awaiting_answer else "closed",
         )
         async with self._pool.connection() as conn:
