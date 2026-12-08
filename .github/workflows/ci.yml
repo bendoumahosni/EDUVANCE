@@ -49,3 +49,31 @@ jobs:
 
       - name: Tests (unitaires et intégration sur vraie base)
         run: pytest -q
+
+  web:
+    # Interface React : typage, tests, build (servi ensuite par l'API sous /app).
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Installer les dépendances
+        run: npm ci
+
+      - name: Typage
+        run: npm run typecheck
+
+      - name: Tests
+        run: npm test
+
+      - name: Build
+        run: npm run build

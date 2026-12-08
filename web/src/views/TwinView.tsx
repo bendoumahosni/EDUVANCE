@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
-import { ApiError, type Api } from "../api";
+import { ApiError, type Api, type StartSession } from "../api";
+import { followUpSession } from "../followUp";
 import { Tex } from "../Tex";
 import type { Evidence, Notion, NotionMastery } from "../types";
+import { Dialogue } from "./Dialogue";
 
 const KINDS: Record<string, string> = {
   solve: "Exercice fait seul",
@@ -126,6 +128,67 @@ function DisputeForm({
   );
 }
 
+/** Question supplémentaire après une contestation. La réponse est une
+ * production comme une autre : elle passe par « Comprends ton erreur »
+ * (énoncé = la question), donc par le Diagnostic, et s'inscrit au journal. */
+function FollowUp({
+  api,
+  studentId,
+  notionId,
+  question,
+  onAnswered,
+}: {
+  api: Api;
+  studentId: string;
+  notionId: string;
+  question: string;
+  onAnswered: () => void;
+}) {
+  const [answer, setAnswer] = useState("");
+  const [start, setStart] = useState<StartSession | null>(null);
+
+  return (
+    <div className="follow-up">
+      <p>Merci. Pour mieux comprendre ce que tu as fait :</p>
+      <Tex>{question}</Tex>
+      {start ? (
+        <Dialogue
+          api={api}
+          start={start}
+          opening={[{ from: "student", text: start.production ?? "" }]}
+          onRestart={onAnswered}
+          restartLabel="Mettre à jour mon suivi"
+        />
+      ) : (
+        <form
+          className="answer"
+          onSubmit={(e) => {
+            e.preventDefault();
+            setStart(followUpSession(crypto.randomUUID(), studentId, notionId, question, answer));
+          }}
+        >
+          <label htmlFor={`follow-up-${notionId}`}>Ta réponse (formules entre $…$)</label>
+          <textarea
+            id={`follow-up-${notionId}`}
+            rows={3}
+            maxLength={4000}
+            value={answer}
+            onChange={(e) => setAnswer(e.target.value)}
+          />
+          {answer.trim() && (
+            <div className="preview" aria-label="Aperçu">
+              <Tex>{answer}</Tex>
+            </div>
+          )}
+          <button type="submit" disabled={!answer.trim()}>
+            Répondre
+          </button>
+        </form>
+      )}
+    </div>
+  );
+}
+
 function EvidenceList({
   api,
   studentId,
@@ -182,10 +245,13 @@ function EvidenceList({
             <p className="hint">Tu as contesté cette preuve.</p>
           )}
           {followUps[item.id] && (
-            <div className="follow-up">
-              <p>Merci. Pour mieux comprendre ce que tu as fait :</p>
-              <Tex>{followUps[item.id]}</Tex>
-            </div>
+            <FollowUp
+              api={api}
+              studentId={studentId}
+              notionId={notionId}
+              question={followUps[item.id]}
+              onAnswered={onChanged}
+            />
           )}
           {item.disputable && !item.disputed && !followUps[item.id] && (
             <DisputeForm

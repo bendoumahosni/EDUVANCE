@@ -115,14 +115,24 @@ chemin), l'API sert l'interface sous `/app/`. L'image Docker construit l'interfa
 dans une première étape. Le build utilise des chemins relatifs : il fonctionne
 aussi derrière un préfixe (`/api/app/` derrière Caddy).
 
-**Client Keycloak** (realm `eduvance`), à créer une fois :
+**Client Keycloak** (realm `eduvance`) : client `eduvance-web`, *public* (pas de
+secret), flux standard seulement, PKCE `S256`, et mappeur *Audience* vers
+`OIDC_AUDIENCE`, sans quoi l'API refuse le jeton. Le script le crée ou le remet en
+conformité (idempotent) ; il lit `KEYCLOAK_ADMIN` et `KEYCLOAK_ADMIN_PASSWORD` :
 
-- Client `eduvance-web`, *public* (pas de secret), flux standard seulement, PKCE `S256`.
-- URI de redirection : `http://localhost:5173/*` et `http://localhost:8000/app/*`
-  (plus l'adresse publique en production) ; origines web identiques.
-- Mappeur *Audience* vers `eduvance`, sans quoi l'API refuse le jeton (`OIDC_AUDIENCE`).
-- Un compte par élève : l'identifiant Keycloak (`sub`, un UUID) est l'identifiant
-  de l'élève dans le jumeau. Aucun nom ne quitte Keycloak.
+```bash
+python -m eduvance.auth.keycloak_setup \
+    --redirect http://localhost:5173 --redirect http://localhost:8000/app
+```
+
+Ajouter `--redirect` avec l'adresse publique en production. Un compte par élève,
+créé dans la console Keycloak (mot de passe temporaire, à changer à la première
+connexion) : l'identifiant Keycloak (`sub`, un UUID) est l'identifiant de l'élève
+dans le jumeau. Aucun nom ne quitte Keycloak.
+
+Après une contestation, la question supplémentaire se répond dans « Mon suivi » :
+la réponse est analysée comme une production en « Comprends ton erreur » (l'énoncé
+est la question) et s'inscrit au journal comme tout diagnostic.
 
 **Flux SSE** : `POST /sessions/stream` et `POST /sessions/{id}/answer/stream`
 renvoient `text/event-stream` : un `progress` par étape au moment où elle commence
