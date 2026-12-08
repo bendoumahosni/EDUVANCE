@@ -88,4 +88,6 @@ export interface DisputeResult {
   disputed_event_id: string;
   created: boolean;
   follow_up: string;
+  /** La réponse à la question supplémentaire peut être évaluée. */
+  answerable: boolean;
 }

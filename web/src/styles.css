@@ -463,3 +463,9 @@ label {
 .follow-up p {
   margin: 0 0 4px;
 }
+
+.follow-up-reply {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}

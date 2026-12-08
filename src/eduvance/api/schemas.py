@@ -171,6 +171,9 @@ class DisputeOut(BaseModel):
     disputed_event_id: UUID
     created: bool
     follow_up: str
+    # La réponse peut être soumise (séance `answer_dispute`) : la preuve
+    # contestée porte une fiche, son énoncé et la production.
+    answerable: bool
 
 
 class TwinOut(BaseModel):
@@ -221,21 +224,45 @@ class SessionStartRequest(BaseModel):
       facultatif. Ce contenu est une donnée, jamais une instruction.
     - `learn_notion` (« Apprends-moi ») : seule `notion_id` compte (une notion
       de `GET /notions`) ; énoncé et production restent vides.
+    - `answer_dispute` : réponse à la question supplémentaire d'une
+      contestation. `dispute_id` et `production` (la réponse) seulement : la
+      séance, la notion, l'énoncé et la production contestée viennent du
+      journal. L'identifiant de séance est dérivé de la contestation (une
+      seule réponse par contestation) et renvoyé dans la réponse.
     """
 
     model_config = ConfigDict(extra="forbid")
 
-    session_id: UUID
+    session_id: UUID | None = None
     student_id: UUID
-    notion_id: str = Field(min_length=1, max_length=64)
-    mode: Literal["explain_my_error", "understand_answer", "learn_notion"] = (
-        "explain_my_error"
-    )
+    notion_id: str = Field(default="", max_length=64)
+    mode: Literal[
+        "explain_my_error", "understand_answer", "learn_notion", "answer_dispute"
+    ] = "explain_my_error"
     statement: str = Field(default="", max_length=4000, description="LaTeX")
     production: str = Field(default="", max_length=8000, description="LaTeX")
+    dispute_id: UUID | None = None
 
     @model_validator(mode="after")
     def _inputs_match_the_mode(self) -> Self:
+        if self.mode == "answer_dispute":
+            if self.dispute_id is None:
+                raise ValueError("La contestation est obligatoire dans ce mode.")
+            if self.session_id is not None or self.statement or self.notion_id:
+                raise ValueError(
+                    "Séance, notion et énoncé viennent de la contestation."
+                )
+            if not self.production.strip():
+                raise ValueError("La réponse est obligatoire.")
+            if len(self.production) > 2000:
+                raise ValueError("Réponse trop longue (2000 caractères au plus).")
+            return self
+        if self.dispute_id is not None:
+            raise ValueError("Une contestation ne s'indique qu'en mode answer_dispute.")
+        if self.session_id is None:
+            raise ValueError("L'identifiant de séance est obligatoire.")
+        if not self.notion_id:
+            raise ValueError("La notion est obligatoire.")
         if self.mode == "explain_my_error" and not self.statement.strip():
             raise ValueError("L'énoncé est obligatoire pour « Comprends ton erreur ».")
         if self.mode != "learn_notion" and not self.production.strip():

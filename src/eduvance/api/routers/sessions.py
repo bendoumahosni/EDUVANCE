@@ -1,5 +1,6 @@
 """Séances des trois modes : « Comprends ton erreur », « Comprends cette
-réponse », « Apprends-moi ».
+réponse », « Apprends-moi » ; et réponse à la question supplémentaire d'une
+contestation (`answer_dispute`).
 
 Chaque tour existe en deux formes : JSON (une réponse) et flux SSE
 (`text/event-stream`) : un événement `progress` par étape terminée, puis
@@ -40,6 +41,11 @@ from eduvance.services.session_service import (
     SessionStart,
 )
 from eduvance.services.source_checker.checker import SourceCheckerError
+from eduvance.services.twin_service import (
+    DisputeNotFoundError,
+    FollowUpUnavailableError,
+    follow_up_session_id,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -101,32 +107,65 @@ def _check_owner(principal: Principal, student_id: UUID) -> None:
         )
 
 
+def _check_start(principal: Principal, body: SessionStartRequest) -> None:
+    """Seul l'élève répond à la question de sa propre contestation."""
+    _check_owner(principal, body.student_id)
+    if body.mode == "answer_dispute" and principal.subject != str(body.student_id):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN, detail="Droits insuffisants."
+        )
+
+
+def _session_id(body: SessionStartRequest) -> UUID:
+    if body.dispute_id is not None:
+        return follow_up_session_id(body.dispute_id)
+    if body.session_id is None:  # écarté par la validation du schéma
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY)
+    return body.session_id
+
+
 async def _start(
     body: SessionStartRequest,
     service: SessionServiceDep,
     progress: ProgressCallback | None = None,
 ) -> SessionTurnOut:
+    session_id = _session_id(body)
     try:
         turn = await service.start(
             SessionStart(
-                session_id=body.session_id,
+                session_id=session_id,
                 student_id=body.student_id,
                 notion_id=body.notion_id,
                 statement=body.statement,
                 production=body.production,
                 mode=body.mode,
+                dispute_id=body.dispute_id,
             ),
             progress=progress,
         )
     except SessionConflictError as exc:
+        detail = (
+            "Tu as déjà répondu à cette question."
+            if body.mode == "answer_dispute"
+            else "Cette séance existe déjà."
+        )
         raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT, detail="Cette séance existe déjà."
+            status_code=status.HTTP_409_CONFLICT, detail=detail
+        ) from exc
+    except DisputeNotFoundError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Contestation introuvable."
+        ) from exc
+    except FollowUpUnavailableError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Cette contestation n'appelle pas de réponse à évaluer.",
         ) from exc
     except (EmptyCatalogueError, LearningUnavailableError) as exc:
         raise _UNAVAILABLE from exc
     except _MODEL_ERRORS as exc:
         raise _UNAVAILABLE from exc
-    return _out(body.session_id, turn)
+    return _out(session_id, turn)
 
 
 async def _answer(
@@ -210,7 +249,7 @@ async def start_session(
     principal: CurrentPrincipal,
     service: SessionServiceDep,
 ) -> SessionTurnOut:
-    _check_owner(principal, body.student_id)
+    _check_start(principal, body)
     return await _start(body, service)
 
 
@@ -221,7 +260,7 @@ async def start_session_stream(
     principal: CurrentPrincipal,
     service: SessionServiceDep,
 ) -> StreamingResponse:
-    _check_owner(principal, body.student_id)
+    _check_start(principal, body)
     return _stream(request, lambda progress: _start(body, service, progress))
 
 

@@ -2,7 +2,8 @@
 
 « Ce n'est pas ce que j'ai fait » : un événement `dispute` au journal, la
 confiance baisse, l'estimation ne bouge pas, une question supplémentaire est
-renvoyée — et le rejeu redonne exactement le même état.
+renvoyée — et le rejeu redonne exactement le même état. La réponse à cette
+question est évaluée par le Tuteur, une seule fois, et s'inscrit en `assisted`.
 """
 
 import uuid
@@ -14,6 +15,7 @@ import pytest
 from fastapi import FastAPI
 from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 
+from eduvance.agents.session.graph import REPLY_REFUTED
 from eduvance.api.dependencies import get_acceptance_metrics, get_session_graph
 from eduvance.auth import roles
 from eduvance.catalogue.loader import load_fiches
@@ -22,9 +24,11 @@ from eduvance.services.acceptance_metrics import (
     AcceptanceMetrics,
     AcceptanceThresholds,
 )
+from eduvance.services.twin_service import follow_up_session_id
 from tests.factories import (
     ScriptedClassifier,
     build_session_graph,
+    event_body,
     make_fiche,
     session_script,
 )
@@ -173,3 +177,105 @@ async def test_dispute_rate_is_tracked_per_fiche(
     assert fiche["disputed"] >= 1 and fiche["attributed"] >= 1
     rate = fiche["disputed"] / fiche["attributed"]
     assert fiche["dispute_rate"] == pytest.approx(rate)
+
+
+async def _dispute(client: httpx.AsyncClient, student: uuid.UUID) -> dict[str, Any]:
+    [diagnosis] = await _evidence(client, student)
+    resp = await client.post(
+        f"/twin/{student}/disputes", json={"event_id": diagnosis["id"]}
+    )
+    assert resp.status_code == 201, resp.text
+    out: dict[str, Any] = resp.json()
+    return out
+
+
+def _answer_body(student: uuid.UUID, dispute: str, answer: str) -> dict[str, Any]:
+    return {
+        "student_id": str(student),
+        "mode": "answer_dispute",
+        "dispute_id": dispute,
+        "production": answer,
+    }
+
+
+async def test_student_answers_the_follow_up_question(
+    app: FastAPI,
+    client: httpx.AsyncClient,
+    pool: DictPool,
+    diagnosed: uuid.UUID,
+    as_principal: AsPrincipal,
+) -> None:
+    """Réponse juste à la question supplémentaire : le Tuteur réfute la fiche,
+    l'échange s'inscrit en `assisted/success` — jamais un `solve/failure`."""
+    student = diagnosed
+    dispute = await _dispute(client, student)
+    assert dispute["answerable"]
+    saver = AsyncPostgresSaver(pool)  # type: ignore[arg-type]
+    classifier = ScriptedClassifier(session_script(label=CODE, verdict="refutes"))
+    app.dependency_overrides[get_session_graph] = lambda: build_session_graph(
+        classifier, saver
+    )
+    body = _answer_body(student, dispute["dispute_id"], "Je multiplie par 2.")
+
+    resp = await client.post("/sessions", json=body)
+    assert resp.status_code == 201, resp.text
+    out = resp.json()
+    expected_session = follow_up_session_id(uuid.UUID(dispute["dispute_id"]))
+    assert out["session_id"] == str(expected_session)
+    assert out["status"] == "closed" and out["message"] == REPLY_REFUTED
+    assert classifier.schemas_called() == ["AnswerAssessmentOutput"]
+
+    items = await _evidence(client, student)
+    assert [i["kind"] for i in items].count("solve") == 1  # pas de nouvel essai
+    [exchange] = [i for i in items if i["kind"] == "assisted"]
+    assert exchange["outcome"] == "success" and exchange["misconception"] is None
+
+    # Une seule réponse par contestation.
+    again = await client.post("/sessions", json=body)
+    assert again.status_code == 409
+    assert again.json()["detail"] == "Tu as déjà répondu à cette question."
+
+    # Rejeu : même état depuis le journal seul.
+    after = await _notion(client, student)
+    as_principal("ops", roles.ADMIN)
+    rebuilt = (await client.post(f"/twin/{student}/rebuild")).json()["notions"][0]
+    assert rebuilt == after
+
+
+async def test_only_the_student_answers_their_own_dispute(
+    client: httpx.AsyncClient, diagnosed: uuid.UUID, as_principal: AsPrincipal
+) -> None:
+    student = diagnosed
+    dispute = (await _dispute(client, student))["dispute_id"]
+
+    as_principal("service", roles.TWIN_WRITER)
+    resp = await client.post("/sessions", json=_answer_body(student, dispute, "r"))
+    assert resp.status_code == 403
+
+    other = uuid.uuid4()
+    as_principal(str(other))
+    resp = await client.post("/sessions", json=_answer_body(other, dispute, "r"))
+    assert resp.status_code == 404
+
+
+async def test_dispute_without_production_is_not_answerable(
+    client: httpx.AsyncClient, diagnosed: uuid.UUID, as_principal: AsPrincipal
+) -> None:
+    """Preuve sans énoncé ni production (inscrite par un service) : la question
+    s'affiche, mais aucune réponse ne peut être évaluée."""
+    student = diagnosed
+    as_principal("service", roles.TWIN_WRITER)
+    bare = event_body(
+        student_id=student, outcome="failure", notion_id=NOTION, misconception=CODE
+    )
+    assert (await client.post("/events", json=bare)).status_code == 201
+    as_principal(str(student))
+    resp = await client.post(f"/twin/{student}/disputes", json={"event_id": bare["id"]})
+    assert resp.status_code == 201, resp.text
+    out = resp.json()
+    assert out["follow_up"] == f"Question discriminante {CODE}"
+    assert not out["answerable"]
+
+    body = _answer_body(student, out["dispute_id"], "ma réponse")
+    resp = await client.post("/sessions", json=body)
+    assert resp.status_code == 409

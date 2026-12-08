@@ -135,4 +135,5 @@ async def dispute_evidence(
         disputed_event_id=body.event_id,
         created=result.created,
         follow_up=result.follow_up,
+        answerable=result.answerable,
     )

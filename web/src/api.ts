@@ -97,6 +97,21 @@ export class Api {
     return this.stream("/sessions/stream", body, onProgress);
   }
 
+  /** Réponse à la question supplémentaire d'une contestation : la séance est
+   * dérivée de la contestation côté serveur (une seule réponse). */
+  answerDispute(
+    studentId: string,
+    disputeId: string,
+    answer: string,
+    onProgress: (p: Progress) => void,
+  ): Promise<SessionTurn> {
+    return this.stream(
+      "/sessions/stream",
+      { student_id: studentId, mode: "answer_dispute", dispute_id: disputeId, production: answer },
+      onProgress,
+    );
+  }
+
   answer(
     sessionId: string,
     answer: string,

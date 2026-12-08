@@ -9,8 +9,15 @@ from typing import Literal
 from eduvance.agents.diagnostic.schemas import UNCLASSIFIED
 from eduvance.agents.session.state import SessionState
 
-Mode = Literal["explain_my_error", "understand_answer", "learn_notion"]
-MODES: tuple[Mode, ...] = ("explain_my_error", "understand_answer", "learn_notion")
+Mode = Literal[
+    "explain_my_error", "understand_answer", "learn_notion", "answer_dispute"
+]
+MODES: tuple[Mode, ...] = (
+    "explain_my_error",
+    "understand_answer",
+    "learn_notion",
+    "answer_dispute",
+)
 
 # Mode 3 : indices sur l'exercice d'entraînement, réponses illisibles tolérées.
 MAX_HINTS = 2
@@ -23,10 +30,12 @@ class UnknownModeError(ValueError):
 
 def route_entry(
     state: SessionState,
-) -> Literal["diagnose", "check_source", "learn_prepare"]:
+) -> Literal["diagnose", "check_source", "learn_prepare", "assess"]:
     """Cahier §7.2 : réponse soumise à un exercice connu → Diagnostic ;
     contenu externe importé → Source Checker, puis Diagnostic ; notion à
-    travailler → explication puis exercices (mode 3)."""
+    travailler → explication puis exercices (mode 3) ; réponse à la question
+    supplémentaire d'une contestation → évaluation directe par le Tuteur : la
+    fiche et la question sont déjà connues, rien n'est rediagnostiqué."""
     mode = state["mode"]
     if mode == "explain_my_error":
         return "diagnose"
@@ -34,6 +43,8 @@ def route_entry(
         return "check_source"
     if mode == "learn_notion":
         return "learn_prepare"
+    if mode == "answer_dispute":
+        return "assess"
     raise UnknownModeError(mode)
 
 

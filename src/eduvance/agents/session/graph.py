@@ -193,7 +193,9 @@ class SessionGraph:
         graph.add_node("learn_no_exercise", learning.no_exercise)
 
         graph.add_conditional_edges(
-            START, route_entry, ["diagnose", "check_source", "learn_prepare"]
+            START,
+            route_entry,
+            ["diagnose", "check_source", "learn_prepare", "assess"],
         )
         graph.add_conditional_edges(
             "learn_prepare",
@@ -254,11 +256,17 @@ class SessionGraph:
         notion_id: str = "",
         tried_sections: list[str] | None = None,
         seen_exercises: list[str] | None = None,
+        follow_up_answer: str = "",
         progress: ProgressCallback | None = None,
     ) -> SessionTurn:
         """Ouvre une séance. En mode 2, `production` est le contenu importé ;
         en mode 3, `notion_id` est la notion à travailler, et `tried_sections` /
-        `seen_exercises` ce qui a déjà été tenté lors des séances passées."""
+        `seen_exercises` ce qui a déjà été tenté lors des séances passées.
+
+        Mode `answer_dispute` : `statement` et `production` sont ceux de la
+        preuve contestée, `fiches` contient la seule fiche en cause et
+        `follow_up_answer` la réponse de l'élève à sa question discriminante.
+        """
         state: SessionState = {
             "mode": mode,
             "statement": statement,
@@ -272,6 +280,15 @@ class SessionGraph:
                 "tried_sections": list(tried_sections or []),
                 "seen_exercises": list(seen_exercises or []),
             }
+        if mode == "answer_dispute":
+            if len(fiches) != 1 or not follow_up_answer.strip():
+                raise ValueError("answer_dispute : une fiche et une réponse requises")
+            fiche = state["fiches"][0]
+            state |= {
+                "fiche": fiche,
+                "question": fiche["discriminating_question"],
+                "answer": follow_up_answer,
+            }
         return await self._run_turn(
             "session.start",
             session_id,
@@ -281,6 +298,7 @@ class SessionGraph:
                 "statement": statement,
                 "production": production,
                 "notion": notion_id,
+                "answer": follow_up_answer,
             },
             spent_before_eur=0.0,
             known_events=set(),

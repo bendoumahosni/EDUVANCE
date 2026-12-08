@@ -6,7 +6,7 @@ la table `sessions` et l'ajoute seulement au moment d'inscrire les événements.
 
 import logging
 import uuid
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
 from uuid import UUID
 
@@ -19,6 +19,7 @@ from eduvance.db.repositories.misconceptions import MisconceptionRepository
 from eduvance.db.repositories.sessions import SessionRecord, SessionRepository
 from eduvance.services.diagnostic_service import EmptyCatalogueError
 from eduvance.services.knowledge_engine import KnowledgeEngine
+from eduvance.services.twin_service import load_follow_up
 from eduvance.twin.models import EvidenceKind, NewEvent, Outcome
 
 logger = logging.getLogger(__name__)
@@ -42,8 +43,11 @@ class SessionStart:
     student_id: UUID
     notion_id: str
     statement: str
-    production: str  # en mode 2 : le contenu importé
+    production: str  # en mode 2 : le contenu importé ; answer_dispute : la réponse
     mode: Mode = "explain_my_error"
+    # answer_dispute : la contestation dont on répond à la question
+    # supplémentaire. Séance, notion, énoncé et production en sont dérivés.
+    dispute_id: UUID | None = None
 
 
 class SessionService:
@@ -57,6 +61,8 @@ class SessionService:
     async def start(
         self, request: SessionStart, *, progress: ProgressCallback | None = None
     ) -> SessionTurn:
+        if request.mode == "answer_dispute":
+            return await self._answer_dispute(request, progress)
         async with self._pool.connection() as conn:
             if await SessionRepository(conn).get(request.session_id) is not None:
                 raise SessionConflictError(str(request.session_id))
@@ -83,6 +89,39 @@ class SessionService:
             seen_exercises=seen,
             progress=progress,
         )
+        return await self._open(request, turn)
+
+    async def _answer_dispute(
+        self, request: SessionStart, progress: ProgressCallback | None
+    ) -> SessionTurn:
+        """Réponse à la question supplémentaire d'une contestation.
+
+        Le Tuteur évalue la réponse au regard de la fiche contestée ; l'échange
+        s'inscrit en `assisted` (confirmée → échec avec la fiche, réfutée →
+        succès sans fiche, indécise → rien), jamais en `solve`. La séance
+        est dérivée de la contestation : une seule réponse par contestation.
+        """
+        if request.dispute_id is None:
+            raise ValueError("answer_dispute : dispute_id requis")
+        async with self._pool.connection() as conn:
+            follow_up = await load_follow_up(
+                conn, request.student_id, request.dispute_id
+            )
+            if await SessionRepository(conn).get(request.session_id) is not None:
+                raise SessionConflictError(str(request.session_id))
+        turn = await self._graph.start(
+            str(request.session_id),
+            statement=follow_up.statement,
+            production=follow_up.production,
+            fiches=[follow_up.fiche],
+            mode="answer_dispute",
+            follow_up_answer=request.production,
+            progress=progress,
+        )
+        return await self._open(replace(request, notion_id=follow_up.notion_id), turn)
+
+    async def _open(self, request: SessionStart, turn: SessionTurn) -> SessionTurn:
+        """Crée la séance en base, note son coût, inscrit ses événements."""
         record = SessionRecord(
             id=request.session_id,
             student_id=request.student_id,

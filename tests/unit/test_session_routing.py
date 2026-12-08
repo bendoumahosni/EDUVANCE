@@ -20,6 +20,11 @@ def test_submission_goes_to_diagnostic() -> None:
     assert route_entry(_state(mode="explain_my_error")) == "diagnose"
 
 
+def test_dispute_answer_goes_straight_to_assessment() -> None:
+    # Fiche et question déjà connues : rien n'est rediagnostiqué.
+    assert route_entry(_state(mode="answer_dispute")) == "assess"
+
+
 def test_unknown_mode_has_no_route() -> None:
     with pytest.raises(UnknownModeError):
         route_entry(_state(mode="teach_me"))

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { ApiError, type Api } from "../api";
 import { Tex } from "../Tex";
-import type { Evidence, Notion, NotionMastery } from "../types";
+import type { DisputeResult, Evidence, Notion, NotionMastery } from "../types";
 
 const KINDS: Record<string, string> = {
   solve: "Exercice fait seul",
@@ -78,7 +78,7 @@ function DisputeForm({
   api: Api;
   studentId: string;
   item: Evidence;
-  onDone: (followUp: string) => void;
+  onDone: (result: DisputeResult) => void;
 }) {
   const [open, setOpen] = useState(false);
   const [comment, setComment] = useState("");
@@ -97,7 +97,7 @@ function DisputeForm({
     setError(null);
     try {
       const result = await api.dispute(studentId, item.id, comment.trim());
-      onDone(result.follow_up);
+      onDone(result);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Envoi impossible.");
       setSending(false);
@@ -126,6 +126,68 @@ function DisputeForm({
   );
 }
 
+/** Réponse à la question supplémentaire : évaluée par le Tuteur au regard de
+ * la fiche contestée, une seule fois. */
+function FollowUpAnswer({
+  api,
+  studentId,
+  disputeId,
+  onAnswered,
+}: {
+  api: Api;
+  studentId: string;
+  disputeId: string;
+  onAnswered: () => void;
+}) {
+  const [answer, setAnswer] = useState("");
+  const [step, setStep] = useState<string | null>(null);
+  const [reply, setReply] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  if (reply !== null) {
+    return (
+      <div className="follow-up-reply">
+        <Tex>{reply}</Tex>
+      </div>
+    );
+  }
+  const sending = step !== null;
+  const send = async () => {
+    setStep("Envoi…");
+    setError(null);
+    try {
+      const turn = await api.answerDispute(studentId, disputeId, answer.trim(), (p) =>
+        setStep(p.label),
+      );
+      setReply(turn.message);
+      onAnswered();
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Envoi impossible.");
+      setStep(null);
+    }
+  };
+  return (
+    <div className="dispute-form">
+      <label htmlFor={`follow-up-${disputeId}`}>Ta réponse</label>
+      <textarea
+        id={`follow-up-${disputeId}`}
+        rows={3}
+        maxLength={2000}
+        value={answer}
+        disabled={sending}
+        onChange={(e) => setAnswer(e.target.value)}
+      />
+      {step && <p className="hint">{step}</p>}
+      {error && <p className="error">{error}</p>}
+      <div className="actions">
+        <button disabled={sending || !answer.trim()} onClick={() => void send()}>
+          Répondre
+        </button>
+      </div>
+    </div>
+  );
+}
+
 function EvidenceList({
   api,
   studentId,
@@ -138,7 +200,7 @@ function EvidenceList({
   onChanged: () => void;
 }) {
   const [items, setItems] = useState<Evidence[] | null>(null);
-  const [followUps, setFollowUps] = useState<Record<string, string>>({});
+  const [followUps, setFollowUps] = useState<Record<string, DisputeResult>>({});
 
   const load = useCallback(() => {
     // Les plus récentes d'abord : c'est ce que l'élève vient de faire.
@@ -184,7 +246,15 @@ function EvidenceList({
           {followUps[item.id] && (
             <div className="follow-up">
               <p>Merci. Pour mieux comprendre ce que tu as fait :</p>
-              <Tex>{followUps[item.id]}</Tex>
+              <Tex>{followUps[item.id].follow_up}</Tex>
+              {followUps[item.id].answerable && followUps[item.id].created && (
+                <FollowUpAnswer
+                  api={api}
+                  studentId={studentId}
+                  disputeId={followUps[item.id].dispute_id}
+                  onAnswered={onChanged}
+                />
+              )}
             </div>
           )}
           {item.disputable && !item.disputed && !followUps[item.id] && (
@@ -192,8 +262,8 @@ function EvidenceList({
               api={api}
               studentId={studentId}
               item={item}
-              onDone={(followUp) => {
-                setFollowUps((f) => ({ ...f, [item.id]: followUp }));
+              onDone={(result) => {
+                setFollowUps((f) => ({ ...f, [item.id]: result }));
                 setItems((list) =>
                   (list ?? []).map((e) => (e.id === item.id ? { ...e, disputed: true } : e)),
                 );
