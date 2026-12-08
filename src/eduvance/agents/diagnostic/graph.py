@@ -10,10 +10,11 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any, NotRequired, TypedDict
 
+from langchain_core.messages import BaseMessage
 from langgraph.graph import END, START, StateGraph
 
 from eduvance.agents.classifier import StructuredClassifier
-from eduvance.agents.diagnostic.prompts import build_messages
+from eduvance.agents.diagnostic.prompts import build_assertion_messages, build_messages
 from eduvance.agents.diagnostic.schemas import (
     Diagnosis,
     build_output_model,
@@ -31,8 +32,7 @@ class DiagnosticLimits:
 
 
 class DiagnosticState(TypedDict):
-    statement: str
-    production: str
+    messages: list[BaseMessage]
     fiches: list[Misconception]
     diagnosis: NotRequired[Diagnosis]
 
@@ -54,13 +54,9 @@ class DiagnosticAgent:
     async def _diagnose(self, state: DiagnosticState) -> dict[str, Diagnosis]:
         fiches = state["fiches"]
         schema = build_output_model([f.code for f in fiches])
-        messages = build_messages(
-            statement=state["statement"],
-            production=state["production"],
-            fiches=fiches,
-        )
         output = await asyncio.wait_for(
-            self._classifier(messages, schema), timeout=self._limits.timeout_seconds
+            self._classifier(state["messages"], schema),
+            timeout=self._limits.timeout_seconds,
         )
         diagnosis = to_diagnosis(
             output,
@@ -74,11 +70,34 @@ class DiagnosticAgent:
     ) -> Diagnosis:
         """Diagnostique une production. Ne reçoit que des mathématiques :
         aucun identifiant d'élève ne peut atteindre le modèle."""
-        state: DiagnosticState = {
-            "statement": statement,
-            "production": production,
-            "fiches": list(fiches),
-        }
+        messages = build_messages(
+            statement=statement, production=production, fiches=fiches
+        )
+        return await self._classify(messages, fiches)
+
+    async def classify_assertion(
+        self,
+        *,
+        statement: str,
+        assertion: str,
+        context: str,
+        fiches: Sequence[Misconception],
+    ) -> Diagnosis:
+        """Confronte une affirmation extraite d'un contenu importé au catalogue
+        (voie conceptuelle du mode 2). Une affirmation juste reçoit
+        `unclassified` : le catalogue ne sait établir qu'une erreur.
+
+        `context` : le contenu d'où l'affirmation est extraite. Une implication
+        se juge avec sa prémisse, souvent citée dans une autre phrase."""
+        messages = build_assertion_messages(
+            statement=statement, assertion=assertion, context=context, fiches=fiches
+        )
+        return await self._classify(messages, fiches)
+
+    async def _classify(
+        self, messages: list[BaseMessage], fiches: Sequence[Misconception]
+    ) -> Diagnosis:
+        state: DiagnosticState = {"messages": messages, "fiches": list(fiches)}
         result = await self._graph.ainvoke(state)
         diagnosis: Diagnosis = result["diagnosis"]
         return diagnosis

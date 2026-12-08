@@ -27,6 +27,34 @@ class PlannedEvent(TypedDict):
     payload: dict[str, JsonValue]
 
 
+class FicheRef(TypedDict):
+    code: str
+    title: str
+
+
+class AssertionReview(TypedDict):
+    """Verdict d'une assertion d'un contenu importé (mode 2), sérialisable.
+
+    `subject`, `claimed` et `computed` sont du LaTeX écrit par SymPy ; `quote`
+    est un passage vérifié comme présent dans le contenu de l'élève.
+    `verdict` : correct, incorrect, incomplete, unverifiable — ou pending tant
+    que le catalogue n'a pas été consulté. `path` : symbolic, catalogue, none.
+    """
+
+    index: int
+    quote: str
+    kind: str
+    path: str
+    verdict: str
+    reason: str
+    subject: str | None
+    claimed: str | None
+    computed: str | None
+    fiche: FicheRef | None
+    # Ce que le modèle a transcrit (expression, valeur annoncée…), pour l'audit.
+    transcription: dict[str, JsonValue] | None
+
+
 class SessionState(TypedDict, total=False):
     mode: str
     statement: str
@@ -39,4 +67,6 @@ class SessionState(TypedDict, total=False):
     assessment: dict[str, JsonValue]
     intervention: dict[str, JsonValue]
     reply: str
+    # Mode 2 : verdicts du Source Checker, puis complétés par le catalogue.
+    review: list[AssertionReview]
     planned_events: Annotated[list[PlannedEvent], operator.add]

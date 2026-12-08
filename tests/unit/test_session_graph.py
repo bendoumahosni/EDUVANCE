@@ -4,27 +4,25 @@ import uuid
 
 from langgraph.checkpoint.memory import InMemorySaver
 
-from eduvance.agents.diagnostic.graph import DiagnosticAgent, DiagnosticLimits
 from eduvance.agents.session.graph import (
     REPLY_REFUTED,
     REPLY_UNCLASSIFIED,
     REPLY_UNCLEAR,
     SessionGraph,
 )
-from eduvance.agents.tutor.agent import TutorAgent, TutorLimits
-from tests.factories import ScriptedClassifier, make_fiche, session_script
+from tests.factories import (
+    ScriptedClassifier,
+    build_session_graph,
+    make_fiche,
+    session_script,
+)
 
 CODE = "TST-301"
 FICHES = [make_fiche(CODE), make_fiche("TST-302")]
 
 
 def _graph(classifier: ScriptedClassifier) -> SessionGraph:
-    return SessionGraph(
-        DiagnosticAgent(classifier, DiagnosticLimits(5, 0.5)),
-        TutorAgent(classifier, TutorLimits(timeout_seconds=5, verdict_threshold=0.6)),
-        InMemorySaver(),
-        "fake-model",
-    )
+    return build_session_graph(classifier, InMemorySaver())
 
 
 async def _start(graph: SessionGraph, session_id: str) -> object:

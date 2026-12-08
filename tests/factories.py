@@ -4,7 +4,13 @@ import uuid
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
+from langgraph.checkpoint.base import BaseCheckpointSaver
+
+from eduvance.agents.diagnostic.graph import DiagnosticAgent, DiagnosticLimits
+from eduvance.agents.session.graph import SessionGraph
+from eduvance.agents.tutor.agent import TutorAgent, TutorLimits
 from eduvance.catalogue.models import Misconception
+from eduvance.services.source_checker.checker import SourceChecker, SourceCheckerLimits
 from eduvance.twin.models import Event, EvidenceKind, Outcome
 
 T0 = datetime(2026, 12, 1, 9, 0, tzinfo=UTC)
@@ -152,3 +158,60 @@ def session_script(
             "message": "Dérive $(2x)^2$ de deux façons et compare.",
         },
     }
+
+
+def extracted(
+    quote: str,
+    kind: str,
+    *,
+    expression: str | None = None,
+    claimed: str | None = None,
+    point: str | None = None,
+    direction: str | None = None,
+    solutions: list[str] | None = None,
+    variable: str | None = "x",
+) -> dict[str, Any]:
+    """Assertion telle que le modèle d'extraction la transcrirait."""
+    return {
+        "quote": quote,
+        "kind": kind,
+        "variable": variable,
+        "expression": expression,
+        "claimed": claimed,
+        "point": point,
+        "direction": direction,
+        "claimed_solutions": solutions or [],
+    }
+
+
+def review_script(
+    assertions: list[dict[str, Any]], *, label: str = "unclassified"
+) -> dict[str, dict[str, Any]]:
+    """Réponses du modèle pour le mode 2 : extraction, puis catalogue."""
+    script = session_script(label=label)
+    script["ExtractionOutput"] = {"assertions": assertions}
+    return script
+
+
+def build_session_graph(
+    classifier: Any,
+    checkpointer: BaseCheckpointSaver[Any],
+    *,
+    max_assertions: int = 6,
+) -> SessionGraph:
+    """Graphe de séance complet sur un modèle factice ; SymPy est le vrai."""
+    return SessionGraph(
+        DiagnosticAgent(classifier, DiagnosticLimits(5, 0.5)),
+        TutorAgent(classifier, TutorLimits(timeout_seconds=5, verdict_threshold=0.6)),
+        SourceChecker(
+            classifier,
+            SourceCheckerLimits(
+                timeout_seconds=5,
+                symbolic_timeout_seconds=10,
+                max_assertions=max_assertions,
+            ),
+            "fake-model",
+        ),
+        checkpointer,
+        "fake-model",
+    )

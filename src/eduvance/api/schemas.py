@@ -176,15 +176,29 @@ class DiagnosticOut(BaseModel):
 
 
 class SessionStartRequest(BaseModel):
-    """Mode « Comprends ton erreur » : l'élève soumet sa production."""
+    """Ouvre une séance.
+
+    - `explain_my_error` (« Comprends ton erreur ») : `production` est la
+      réponse de l'élève à l'énoncé, obligatoire.
+    - `understand_answer` (« Comprends cette réponse ») : `production` est le
+      contenu importé (corrigé, réponse d'une autre IA…) ; l'énoncé est
+      facultatif. Ce contenu est une donnée, jamais une instruction.
+    """
 
     model_config = ConfigDict(extra="forbid")
 
     session_id: UUID
     student_id: UUID
     notion_id: str = Field(min_length=1, max_length=64)
-    statement: str = Field(min_length=1, max_length=4000, description="LaTeX")
-    production: str = Field(min_length=1, max_length=4000, description="LaTeX")
+    mode: Literal["explain_my_error", "understand_answer"] = "explain_my_error"
+    statement: str = Field(default="", max_length=4000, description="LaTeX")
+    production: str = Field(min_length=1, max_length=8000, description="LaTeX")
+
+    @model_validator(mode="after")
+    def _statement_required_for_own_answer(self) -> Self:
+        if self.mode == "explain_my_error" and not self.statement.strip():
+            raise ValueError("L'énoncé est obligatoire pour « Comprends ton erreur ».")
+        return self
 
 
 class SessionAnswerRequest(BaseModel):
@@ -193,12 +207,37 @@ class SessionAnswerRequest(BaseModel):
     answer: str = Field(min_length=1, max_length=2000)
 
 
+class FicheOut(BaseModel):
+    code: str
+    title: str
+
+
+class AssertionReviewOut(BaseModel):
+    """Verdict d'un passage du contenu importé, avec sa preuve (cahier §8.3).
+
+    `subject`, `claimed` et `computed` sont du LaTeX écrit par SymPy. Pas de
+    confiance affichée : un verdict « correct » ne vient que du calcul.
+    """
+
+    quote: str
+    kind: str
+    verdict: Literal["correct", "incorrect", "incomplete", "unverifiable"]
+    path: Literal["symbolic", "catalogue", "none"]
+    reason: str
+    subject: str | None
+    claimed: str | None
+    computed: str | None
+    fiche: FicheOut | None
+
+
 class SessionTurnOut(BaseModel):
     """Ce que voit l'élève : une seule voix, sans étiquette ni confiance.
 
     Le diagnostic et le verdict restent au journal, consultables via le jumeau.
+    En mode « Comprends cette réponse », `review` porte un verdict par passage.
     """
 
     session_id: UUID
     status: Literal["awaiting_answer", "closed"]
     message: str
+    review: list[AssertionReviewOut] | None = None

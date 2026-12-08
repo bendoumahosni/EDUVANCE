@@ -10,22 +10,22 @@ Documents de référence : `docs/cahier-des-charges-v1.4.pdf`, `docs/catalogue.p
 
 ## Itération en cours
 
-**Itération 3 — deux agents et le routage.** Nœud Tuteur, arêtes conditionnelles,
-routeur **déterministe en code**, checkpointer Postgres pour la continuité d'une séance.
-Critère de fin : une séance complète tourne (production → diagnostic → question
-discriminante → réponse de l'élève → remédiation), et un test prouve que le Tuteur ne
-modifie jamais la maîtrise (AC-7).
+**Itération 4 — SymPy et le mode « Comprends cette réponse ».** Outil de vérification
+symbolique. Mode 2 sur un périmètre fermé : les assertions calculables passent par SymPy,
+les assertions conceptuelles par le catalogue, le reste en abstention. Suite de tests
+d'injection (contenu importé par l'élève).
+Critère de fin : toute assertion calculable fausse est détectée (AC-10), et la suite
+d'injection passe à zéro échec (AC-14).
 
-Règle de la séance : tout ce qui suit le diagnostic se passe avec aide, donc s'inscrit
-au journal en `assisted` — jamais une preuve de maîtrise autonome. Le verdict du Tuteur
-sur la réponse confirme ou écarte l'hypothèse ; il ne touche ni l'estimation ni la
-confiance (la vérification mécanique d'une réponse arrive avec SymPy).
+Le piège : laisser le modèle juger un calcul. Une dérivée fausse se détecte
+mécaniquement (invariant 7).
 
-Hors périmètre : SymPy et mode 2 (itération 4) ; RAG (itération 5) ; Langfuse et coût
-par séance (itération 6).
+Hors périmètre : RAG (itération 5) ; Langfuse et coût par séance (itération 6).
 
 Terminées : itération 1 (jumeau, journal, projection, rejeu) ; itération 2 (Diagnostic,
-40 cas d'évaluation dans `evals/diagnostic/golden.jsonl`, 0 faux positif par fiche).
+40 cas d'évaluation dans `evals/diagnostic/golden.jsonl`, 0 faux positif par fiche) ;
+itération 3 (Tuteur, routage déterministe, séances persistées par checkpointer
+Postgres, AC-7 ; tout ce qui suit le diagnostic s'inscrit en `assisted`).
 
 Mettre cette section à jour à chaque changement d'itération.
 

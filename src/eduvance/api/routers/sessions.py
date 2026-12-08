@@ -9,6 +9,7 @@ from eduvance.agents.session.graph import SessionTurn
 from eduvance.agents.tutor.schemas import TutorOutputError
 from eduvance.api.dependencies import SessionServiceDep
 from eduvance.api.schemas import (
+    AssertionReviewOut,
     SessionAnswerRequest,
     SessionStartRequest,
     SessionTurnOut,
@@ -22,6 +23,7 @@ from eduvance.services.session_service import (
     SessionNotFoundError,
     SessionStart,
 )
+from eduvance.services.source_checker.checker import SourceCheckerError
 
 router = APIRouter(prefix="/sessions", tags=["sessions"])
 
@@ -36,6 +38,11 @@ def _out(session_id: UUID, turn: SessionTurn) -> SessionTurnOut:
         session_id=session_id,
         status="awaiting_answer" if turn.awaiting_answer else "closed",
         message=turn.reply,
+        review=(
+            None
+            if turn.review is None
+            else [AssertionReviewOut.model_validate(r) for r in turn.review]
+        ),
     )
 
 
@@ -70,6 +77,7 @@ async def start_session(
                 notion_id=body.notion_id,
                 statement=body.statement,
                 production=body.production,
+                mode=body.mode,
             )
         )
     except SessionConflictError as exc:
@@ -78,7 +86,12 @@ async def start_session(
         ) from exc
     except EmptyCatalogueError as exc:
         raise _UNAVAILABLE from exc
-    except (DiagnosticOutputError, TutorOutputError, TimeoutError) as exc:
+    except (
+        DiagnosticOutputError,
+        TutorOutputError,
+        SourceCheckerError,
+        TimeoutError,
+    ) as exc:
         raise _UNAVAILABLE from exc
     return _out(body.session_id, turn)
 

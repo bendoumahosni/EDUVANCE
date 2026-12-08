@@ -9,20 +9,36 @@ from typing import Literal
 from eduvance.agents.diagnostic.schemas import UNCLASSIFIED
 from eduvance.agents.session.state import SessionState
 
-Mode = Literal["explain_my_error"]
-MODES: tuple[Mode, ...] = ("explain_my_error",)
+Mode = Literal["explain_my_error", "understand_answer"]
+MODES: tuple[Mode, ...] = ("explain_my_error", "understand_answer")
 
 
 class UnknownModeError(ValueError):
     """Mode d'interaction sans route (pas encore implémenté)."""
 
 
-def route_entry(state: SessionState) -> Literal["diagnose"]:
-    """Réponse soumise à un exercice connu → Diagnostic (cahier §7.2)."""
+def route_entry(state: SessionState) -> Literal["diagnose", "check_source"]:
+    """Cahier §7.2 : réponse soumise à un exercice connu → Diagnostic ;
+    contenu externe importé → Source Checker, puis Diagnostic."""
     mode = state["mode"]
     if mode == "explain_my_error":
         return "diagnose"
+    if mode == "understand_answer":
+        return "check_source"
     raise UnknownModeError(mode)
+
+
+def route_after_source_check(
+    state: SessionState,
+) -> Literal["close_nothing_to_review", "classify_assertions", "conclude_review"]:
+    """Rien à vérifier → fermeture ; assertions conceptuelles → catalogue ;
+    sinon les verdicts du calcul suffisent."""
+    review = state["review"]
+    if not review:
+        return "close_nothing_to_review"
+    if any(r["verdict"] == "pending" for r in review):
+        return "classify_assertions"
+    return "conclude_review"
 
 
 def route_after_diagnosis(
