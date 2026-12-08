@@ -133,8 +133,14 @@ connexion) : l'identifiant Keycloak (`sub`, un UUID) est l'identifiant de l'él�
 dans le jumeau. Aucun nom ne quitte Keycloak.
 
 Après une contestation, la question supplémentaire s'affiche dans « Mon suivi »,
-sans encore de réponse possible : l'analyser en « Comprends ton erreur » inscrirait
-un échec même pour une réponse juste (ce mode suppose une production fausse).
+avec une case de réponse quand la preuve contestée porte une fiche, son énoncé et
+la production (`answerable` dans la réponse de `POST /twin/{id}/disputes`). La
+réponse part en séance `answer_dispute` (`POST /sessions[/stream]` avec
+`dispute_id` et la réponse dans `production`) : le Tuteur l'évalue au regard de la
+fiche contestée, sans rediagnostic. Confirmée → `assisted/failure` avec la fiche ;
+réfutée → `assisted/success` sans fiche ; indécise → rien. Jamais de `solve` : une
+réponse juste n'inscrit pas d'échec. La séance est dérivée de la contestation, une
+seule réponse par contestation (409 ensuite).
 
 **Flux SSE** : `POST /sessions/stream` et `POST /sessions/{id}/answer/stream`
 renvoient `text/event-stream` : un `progress` par étape au moment où elle commence
@@ -146,3 +152,44 @@ déconnecte ; l'arrêt du serveur attend les tours en cours.
 La banque d'exercices originale est `data/corpus/derivabilite/exercices.md`,
 synchronisée par la commande d'ingestion du RAG (elle n'est pas vectorisée) ;
 l'exercice est choisi par SQL, l'explication est fondée sur le corpus de cours.
+
+## Pilote sur une VM (GCP)
+
+Fichiers dans `deploy/` : `docker-compose.prod.yml`, `Caddyfile`, `env.example`,
+`setup-vm.sh`. Un seul hôte en HTTPS (certificat Let's Encrypt obtenu par Caddy) :
+`/app/` l'interface, `/auth/` Keycloak, le reste l'API. Seul Caddy publie des
+ports (80, 443) ; Keycloak tourne en mode `start` sur sa propre base Postgres. La
+console Keycloak n'est ouverte qu'aux adresses de `ADMIN_IPS`.
+
+**VM** : e2-standard-2 (2 vCPU, 8 Go), Ubuntu 24.04 LTS, disque 30 Go, région
+`europe-west9`, IP externe statique, trafic HTTP et HTTPS autorisé (règles de pare-feu
+par défaut de la console). Sans nom de domaine, `PUBLIC_HOST=34-155-128-95.sslip.io`
+(sslip.io résout ce nom vers l'IP). HTTPS est indispensable : la connexion PKCE
+exige un contexte sécurisé hors `localhost`.
+
+```bash
+git clone https://github.com/bendoumahosni/EDUVANCE.git && cd EDUVANCE
+sudo sh deploy/setup-vm.sh            # Docker ; puis se déconnecter / reconnecter
+cp deploy/env.example deploy/.env     # remplir : mots de passe, OPENAI_API_KEY, ADMIN_IPS
+cd deploy
+docker compose -f docker-compose.prod.yml up -d --build
+# Realm, rôles et client eduvance-web (par le réseau interne) :
+docker compose -f docker-compose.prod.yml run --rm --no-deps api \
+  python -m eduvance.auth.keycloak_setup --create-realm \
+  --redirect https://34-155-128-95.sslip.io/app/
+# Catalogue provisoire, corpus de cours et exercices :
+docker compose -f docker-compose.prod.yml run --rm --no-deps api \
+  python -m eduvance.catalogue.loader data/catalogue/derivabilite-provisional.json
+docker compose -f docker-compose.prod.yml run --rm --no-deps api \
+  python -m eduvance.services.rag.ingest data/corpus/derivabilite --chapter derivabilite
+```
+
+Comptes des élèves : console `https://<PUBLIC_HOST>/auth/admin/` (depuis une adresse
+d'`ADMIN_IPS`), realm `eduvance`, *Users* → *Add user* (pseudonyme, pas de nom
+réel nécessaire), onglet *Credentials* → mot de passe temporaire. Les élèves se
+connectent sur `https://<PUBLIC_HOST>/app/`.
+
+Mise à jour : `git pull` puis `docker compose -f docker-compose.prod.yml up -d --build`
+(les migrations passent au démarrage). `PUBLIC_HOST` est inscrit dans l'interface
+au build : le changer impose de reconstruire et de relancer `keycloak_setup` avec la
+nouvelle adresse.

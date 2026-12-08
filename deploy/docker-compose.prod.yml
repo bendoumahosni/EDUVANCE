@@ -1,0 +1,116 @@
+# Pile de pilote sur une VM : Caddy (HTTPS) → API + Keycloak, Postgres (pgvector).
+# Lancer depuis ce dossier, après avoir rempli .env (copie de env.example) :
+#   docker compose -f docker-compose.prod.yml up -d --build
+#
+# Seul Caddy publie des ports (80, 443). La base, l'API et Keycloak ne sont
+# joignables que par le réseau interne de Docker.
+
+services:
+
+  db:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+      # Lus par initdb/10-keycloak.sh au premier démarrage (volume vide).
+      KEYCLOAK_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    build: &build
+      context: ..
+      args:
+        # Paramètres publics de connexion, fixés au build de l'interface.
+        VITE_OIDC_AUTHORITY: https://${PUBLIC_HOST}/auth/realms/${KEYCLOAK_REALM:-eduvance}
+        VITE_OIDC_CLIENT_ID: eduvance-web
+    image: eduvance:pilot
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+    command: alembic upgrade head
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  keycloak:
+    # Mode production : base Postgres, derrière le proxy, servi sous /auth.
+    image: quay.io/keycloak/keycloak:26.0
+    restart: unless-stopped
+    command: start
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://db:5432/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD}
+      KC_HTTP_ENABLED: "true"            # TLS terminé par Caddy
+      KC_HTTP_RELATIVE_PATH: /auth
+      KC_HOSTNAME: https://${PUBLIC_HOST}/auth
+      # L'API et le script de configuration parlent à http://keycloak:8080.
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      KC_PROXY_HEADERS: xforwarded
+      KC_HEALTH_ENABLED: "true"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    build: *build
+    image: eduvance:pilot
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      # L'émetteur est l'adresse publique (claim "iss" du jeton) ; les clés
+      # publiques sont lues par le réseau interne.
+      OIDC_ISSUER: https://${PUBLIC_HOST}/auth/realms/${KEYCLOAK_REALM:-eduvance}
+      OIDC_JWKS_URL: http://keycloak:8080/auth/realms/${KEYCLOAK_REALM:-eduvance}/protocol/openid-connect/certs
+      OIDC_AUDIENCE: ${OIDC_AUDIENCE:-eduvance}
+      KEYCLOAK_URL: http://keycloak:8080/auth
+    # Catalogue et corpus (dans le dépôt) : chargés par les commandes
+    # d'ingestion lancées avec « docker compose run api … ».
+    volumes:
+      - ../data:/app/data:ro
+    # En-têtes X-Forwarded-* de Caddy : seul Caddy joint l'API.
+    command: >-
+      uvicorn eduvance.main:app --host 0.0.0.0 --port 8000
+      --proxy-headers --forwarded-allow-ips=*
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    environment:
+      PUBLIC_HOST: ${PUBLIC_HOST}
+      ADMIN_IPS: ${ADMIN_IPS}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - api
+      - keycloak
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:
