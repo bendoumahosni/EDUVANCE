@@ -121,18 +121,20 @@ secret), flux standard seulement, PKCE `S256`, et mappeur *Audience* vers
 conformité (idempotent) ; il lit `KEYCLOAK_ADMIN` et `KEYCLOAK_ADMIN_PASSWORD` :
 
 ```bash
-python -m eduvance.auth.keycloak_setup \
+python -m eduvance.auth.keycloak_setup --url http://127.0.0.1:8080 --create-realm \
     --redirect http://localhost:5173 --redirect http://localhost:8000/app
 ```
 
-Ajouter `--redirect` avec l'adresse publique en production. Un compte par élève,
+`--create-realm` crée le realm s'il manque (inscription libre désactivée) et les
+rôles de l'API (`twin-writer`, `teacher`, `admin`). Ajouter `--redirect` avec
+l'adresse publique en production. Un compte par élève,
 créé dans la console Keycloak (mot de passe temporaire, à changer à la première
 connexion) : l'identifiant Keycloak (`sub`, un UUID) est l'identifiant de l'élève
 dans le jumeau. Aucun nom ne quitte Keycloak.
 
-Après une contestation, la question supplémentaire se répond dans « Mon suivi » :
-la réponse est analysée comme une production en « Comprends ton erreur » (l'énoncé
-est la question) et s'inscrit au journal comme tout diagnostic.
+Après une contestation, la question supplémentaire s'affiche dans « Mon suivi »,
+sans encore de réponse possible : l'analyser en « Comprends ton erreur » inscrirait
+un échec même pour une réponse juste (ce mode suppose une production fausse).
 
 **Flux SSE** : `POST /sessions/stream` et `POST /sessions/{id}/answer/stream`
 renvoient `text/event-stream` : un `progress` par étape au moment où elle commence

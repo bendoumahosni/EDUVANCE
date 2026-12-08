@@ -20,6 +20,8 @@ from typing import Any
 
 import httpx
 
+from eduvance.auth import roles
+
 logger = logging.getLogger(__name__)
 
 CLIENT_ID = "eduvance-web"
@@ -97,6 +99,33 @@ def admin_token(http: httpx.Client, username: str, password: str) -> str:
     return token
 
 
+API_ROLES = (roles.TWIN_WRITER, roles.TEACHER, roles.ADMIN)
+
+
+def ensure_realm(http: httpx.Client, realm: str) -> bool:
+    """Crée le realm s'il manque, puis les rôles de realm que l'API reconnaît.
+    Renvoie True si le realm a été créé. Inscription libre désactivée : les
+    comptes des élèves sont créés par l'enseignant ou l'administrateur."""
+    created = http.get(f"/admin/realms/{realm}").status_code == 404
+    if created:
+        http.post(
+            "/admin/realms",
+            json={
+                "realm": realm,
+                "enabled": True,
+                "registrationAllowed": False,
+                "loginWithEmailAllowed": False,
+                "sslRequired": "external",
+            },
+        ).raise_for_status()
+    for role in API_ROLES:
+        if http.get(f"/admin/realms/{realm}/roles/{role}").status_code == 404:
+            http.post(
+                f"/admin/realms/{realm}/roles", json={"name": role}
+            ).raise_for_status()
+    return created
+
+
 def ensure_web_client(
     http: httpx.Client, *, realm: str, audience: str, redirects: list[str]
 ) -> SetupReport:
@@ -146,6 +175,11 @@ def _main(argv: list[str] | None = None) -> int:
         required=True,
         help="Adresse de l'interface (répéter l'option pour chaque adresse).",
     )
+    parser.add_argument(
+        "--create-realm",
+        action="store_true",
+        help="Créer le realm (et les rôles de l'API) s'il n'existe pas.",
+    )
     args = parser.parse_args(argv)
     username = os.environ.get("KEYCLOAK_ADMIN")
     password = os.environ.get("KEYCLOAK_ADMIN_PASSWORD")
@@ -156,6 +190,8 @@ def _main(argv: list[str] | None = None) -> int:
         with httpx.Client(base_url=args.url, timeout=TIMEOUT_SECONDS) as http:
             token = admin_token(http, username, password)
             http.headers["Authorization"] = f"Bearer {token}"
+            if args.create_realm and ensure_realm(http, args.realm):
+                logger.info("Realm %s créé.", args.realm)
             report = ensure_web_client(
                 http, realm=args.realm, audience=args.audience, redirects=args.redirect
             )

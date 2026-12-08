@@ -133,13 +133,11 @@ export function Dialogue({
   start,
   opening,
   onRestart,
-  restartLabel = "Nouvelle séance",
 }: {
   api: Api;
   start: StartSession;
   opening: Entry[];
   onRestart: () => void;
-  restartLabel?: string;
 }) {
   const [entries, setEntries] = useState<Entry[]>(opening);
   const [steps, setSteps] = useState<Progress[] | null>([]);
@@ -232,7 +230,7 @@ export function Dialogue({
       {!busy && turn?.status === "closed" && (
         <div className="closed">
           <p>Séance terminée.</p>
-          <button onClick={onRestart}>{restartLabel}</button>
+          <button onClick={onRestart}>Nouvelle séance</button>
         </div>
       )}
       <div ref={end} />

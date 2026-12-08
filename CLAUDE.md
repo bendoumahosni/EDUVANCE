@@ -29,8 +29,8 @@ explication du Tuteur fondée sur le RAG (abstention si non fondée), indices gr
 sans fuite de la réponse, vérification par SymPy, tout inscrit en `assisted`.
 Jumeau : `GET /twin/{id}/evidence`, `POST /twin/{id}/disputes` (baisse la confiance,
 pas l'estimation ; question supplémentaire), AC-6 dans `/metrics/acceptance`.
-La question supplémentaire d'une contestation se répond dans « Mon suivi » (analysée
-en mode 1). Client Keycloak : `python -m eduvance.auth.keycloak_setup`. Reste pour
+La question supplémentaire d'une contestation s'affiche mais ne se répond pas encore :
+la passer en mode 1 inscrirait un échec même pour une réponse juste. Client Keycloak : `python -m eduvance.auth.keycloak_setup`. Reste pour
 le critère de fin : lancer ce script, créer les comptes des élèves d'Ali, pilote. L'interface ne montre jamais le coût à l'élève (invariant 12).
 
 Hors périmètre : bascule vers les quinze fiches validées (itération 8).

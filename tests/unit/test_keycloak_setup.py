@@ -7,10 +7,12 @@ import httpx
 import pytest
 
 from eduvance.auth.keycloak_setup import (
+    API_ROLES,
     AUDIENCE_MAPPER,
     CLIENT_ID,
     KeycloakSetupError,
     client_representation,
+    ensure_realm,
     ensure_web_client,
 )
 
@@ -20,18 +22,29 @@ REDIRECTS = ["http://localhost:5173", "http://localhost:8000/app/"]
 class FakeKeycloak:
     """Le strict nécessaire de l'API d'administration, en mémoire."""
 
-    def __init__(self, realm: str = "eduvance") -> None:
+    def __init__(self, realm: str | None = "eduvance") -> None:
         self.realm = realm
+        self.realm_settings: dict[str, Any] = {}
+        self.roles: list[str] = []
         self.clients: list[dict[str, Any]] = []
         self.mappers: list[dict[str, Any]] = []
 
     def handler(self, request: httpx.Request) -> httpx.Response:
         path, method = request.url.path, request.method
+        body = json.loads(request.content) if request.content else None
+        if path == "/admin/realms" and method == "POST":
+            self.realm, self.realm_settings = body["realm"], body
+            return httpx.Response(201)
         base = f"/admin/realms/{self.realm}"
-        if not path.startswith(base):
+        if self.realm is None or not path.startswith(base):
             return httpx.Response(404)
         rest = path[len(base) :]
-        body = json.loads(request.content) if request.content else None
+        if rest.startswith("/roles/") and method == "GET":
+            found = rest.removeprefix("/roles/") in self.roles
+            return httpx.Response(200 if found else 404, json={})
+        if rest == "/roles" and method == "POST":
+            self.roles.append(body["name"])
+            return httpx.Response(201)
         if rest == "" and method == "GET":
             return httpx.Response(200, json={"realm": self.realm})
         if rest == "/clients" and method == "GET":
@@ -102,3 +115,17 @@ def test_an_unknown_realm_is_reported() -> None:
         ensure_web_client(
             http, realm="eduvance", audience="eduvance", redirects=REDIRECTS
         )
+
+
+def test_a_missing_realm_is_created_with_the_api_roles_once() -> None:
+    fake = FakeKeycloak(realm=None)
+    with _client(fake) as http:
+        assert ensure_realm(http, "eduvance") is True
+        assert ensure_realm(http, "eduvance") is False
+        report = ensure_web_client(
+            http, realm="eduvance", audience="eduvance", redirects=REDIRECTS
+        )
+    assert report.created
+    assert sorted(fake.roles) == sorted(API_ROLES)
+    # Pas d'inscription libre : les comptes des élèves sont créés pour eux.
+    assert fake.realm_settings["registrationAllowed"] is False
