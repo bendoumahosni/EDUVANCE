@@ -1,5 +1,6 @@
 """Contrats de sortie du Tuteur : vocabulaires fermés, confiance, abstention."""
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Literal
 
@@ -95,3 +96,84 @@ def to_intervention(
         kind=output.kind,
         message=message,
     )
+
+
+# --- mode « Apprends-moi » ---
+
+
+class ExplanationOutput(BaseModel):
+    """Explication d'une notion, appuyée sur des passages du cours fournis."""
+
+    grounding: list[str] = Field(
+        description="Références des passages réellement utilisés (ex. cours#composee),"
+        " choisies uniquement parmi celles fournies."
+    )
+    sufficient: bool = Field(
+        description="Les passages fournis suffisent-ils pour expliquer ce qu'il faut"
+        " pour l'exercice ? false sinon : n'invente rien."
+    )
+    message: str = Field(
+        description="Explication adressée à l'élève, en français, tutoiement, au plus"
+        " huit phrases, formules en LaTeX entre $...$. Ne résout pas l'exercice."
+    )
+    confidence: float = Field(description="Confiance dans l'explication, de 0 à 1.")
+
+
+class HintOutput(BaseModel):
+    """Indice pour l'exercice en cours, au palier fixé par le code."""
+
+    message: str = Field(
+        description="Indice adressé à l'élève, en français, tutoiement, au plus trois"
+        " phrases, formules en LaTeX entre $...$. Ne donne jamais la réponse."
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class Explanation:
+    message: str
+    cited: tuple[str, ...]
+    abstained: bool
+    confidence: float
+
+
+def to_explanation(
+    output: ExplanationOutput,
+    *,
+    allowed_refs: Sequence[str],
+    threshold: float,
+    max_chars: int,
+) -> Explanation:
+    """Le code décide de l'abstention : passages jugés insuffisants, confiance
+    sous le seuil, ou aucune source fournie citée. Une référence inventée par le
+    modèle est écartée, jamais affichée."""
+    if not 0.0 <= output.confidence <= 1.0:
+        raise TutorOutputError(f"Confiance hors de [0, 1] : {output.confidence}")
+    message = output.message.strip()
+    if len(message) > max_chars:
+        raise TutorOutputError(f"Explication trop longue ({len(message)} caractères).")
+    cited = tuple(dict.fromkeys(r for r in output.grounding if r in allowed_refs))
+    abstained = (
+        not output.sufficient
+        or output.confidence < threshold
+        or not cited
+        or not message
+    )
+    return Explanation(
+        message=message,
+        cited=cited,
+        abstained=abstained,
+        confidence=output.confidence,
+    )
+
+
+def _compact(text: str) -> str:
+    """Écriture comparable : sans espaces, dollars, accolades ni barres obliques."""
+    return "".join(ch for ch in text if ch not in " \t\n${}\\").lower()
+
+
+def leaks_answer(message: str, expected: str) -> bool:
+    """L'indice recopie-t-il la réponse attendue ? (garde du code, pas du modèle).
+    Une réponse très courte (« 2 », « non ») n'est pas recherchée : elle
+    apparaîtrait partout."""
+    target = _compact(expected)
+    return len(target) >= 3 and target in _compact(message)

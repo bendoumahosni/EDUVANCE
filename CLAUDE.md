@@ -10,26 +10,33 @@ Documents de référence : `docs/cahier-des-charges-v1.4.pdf`, `docs/catalogue.p
 
 ## Itération en cours
 
-**Itération 6 — Évaluation continue et coût.** Traçage Langfuse de chaque agent et du
-pipeline RAG (une trace par séance), jeux d'évaluation dans Langfuse, tableau de bord
-des métriques par fiche, coût et latence par séance, plafond dur avec fin de séance
-propre.
-Critère de fin : AC-4, AC-5 et AC-12 affichés en continu, mis à jour à chaque séance.
+**Itération 7 — Interface et parcours.** Interface React, les trois modes
+(« Comprends ton erreur », « Comprends cette réponse », « Apprends-moi »),
+consultation du jumeau et bouton de contestation (« ce n'est pas ce que j'ai fait »
+→ événement `dispute`, baisse de la confiance, question supplémentaire).
+Techniques : streaming SSE, ergonomie d'un dialogue pédagogique, affichage d'un état
+incertain.
+Critère de fin : un pilote tourne avec deux ou trois élèves d'Ali sur les trois fiches
+provisoires.
 
-Le piège : mesurer en moyenne globale. Une moyenne cache exactement la fiche qui
-dysfonctionne.
+Le piège : afficher un score unique parce que c'est plus joli. Maîtrise et confiance,
+deux indicateurs, toujours (invariant 8).
 
-Les traces partent vers un service tiers : jamais d'identifiant d'élève (nom,
-courriel, `student_id`, sujet du jeton) dans une trace, ses métadonnées ou ses
-étiquettes (invariant 5). La séance n'y figure que sous un pseudonyme. Sans clés
-Langfuse, l'application fonctionne à l'identique, sans traçage.
+État : les trois modes tournent côté API et dans l'interface (`web/`, servie par
+l'API sous `/app`), en flux SSE. Mode 3 : banque d'exercices originale
+(`data/corpus/derivabilite/exercices.md`, table `exercises`, choix par SQL),
+explication du Tuteur fondée sur le RAG (abstention si non fondée), indices gradués
+sans fuite de la réponse, vérification par SymPy, tout inscrit en `assisted`.
+Jumeau : `GET /twin/{id}/evidence`, `POST /twin/{id}/disputes` (baisse la confiance,
+pas l'estimation ; question supplémentaire), AC-6 dans `/metrics/acceptance`.
+La question supplémentaire d'une contestation se répond en séance `answer_dispute` :
+évaluation directe par le Tuteur (pas de rediagnostic), inscrite en `assisted`, une
+seule réponse par contestation (migration 0008). Mode 1 : la production est
+d'abord vérifiée par SymPy (Source Checker) ; juste → `solve/success`, sans
+diagnostic ; sinon Diagnostic. Plus d'échec inscrit pour une réponse juste. Client Keycloak : `python -m eduvance.auth.keycloak_setup`. Reste pour
+le critère de fin : lancer ce script, créer les comptes des élèves d'Ali, pilote. L'interface ne montre jamais le coût à l'élève (invariant 12).
 
-Fait : traçage par agent et RAG ; compteur de coût avec réserve du pire cas
-(`observability/budget.py`) et fin de séance propre au plafond ; usage cumulé en
-table `sessions` ; `GET /metrics/acceptance` (journal + `sessions`, AC-4 par
-fiche) ; scores Langfuse à chaque tour ; datasets via `evals/langfuse_datasets.py`.
-
-Hors périmètre : interface (itération 7).
+Hors périmètre : bascule vers les quinze fiches validées (itération 8).
 
 Terminées : itération 1 (jumeau, journal, projection, rejeu) ; itération 2 (Diagnostic,
 40 cas d'évaluation dans `evals/diagnostic/golden.jsonl`, 0 faux positif par fiche) ;
@@ -38,7 +45,9 @@ Postgres, AC-7 ; tout ce qui suit le diagnostic s'inscrit en `assisted`) ; itér
 (outil SymPy, Source Checker, mode « Comprends cette réponse », AC-10 et AC-14 ; mesure
 dans `evals/source_checker/`, garanties à 0) ; itération 5 (RAG sur le corpus de cours,
 recall@5 sur 30 questions dans `evals/rag/` : l'hybride n'apporte rien sur le
-vectoriel, le reranking si ; pas encore branché sur un agent).
+vectoriel, le reranking si ; pas encore branché sur un agent) ; itération 6 (traçage
+Langfuse par agent et RAG sous pseudonyme, plafond dur par séance avec réserve du pire
+cas, `GET /metrics/acceptance` avec AC-4 par fiche, scores et datasets Langfuse).
 
 Mettre cette section à jour à chaque changement d'itération.
 
@@ -52,6 +61,7 @@ mypy src                     # typage (bloquant en CI)
 pytest -q                    # tests
 alembic upgrade head         # migrations
 docker compose up -d         # pile locale
+cd web && npm ci && npm test && npm run build   # interface (servie sous /app)
 ```
 
 Lancer `ruff check`, `mypy` et `pytest` avant de proposer un commit. La CI échoue sinon.
@@ -65,6 +75,7 @@ Lancer `ruff check`, `mypy` et `pytest` avant de proposer un commit. La CI écho
 - `src/eduvance/services/` — Knowledge Engine, Exercise Engine, Source Checker, RAG
 - `migrations/versions/` — Alembic
 - `tests/unit/`, `tests/integration/`
+- `web/` — interface React (Vite, TypeScript), tests `web/src/*.test.ts`
 
 Un seul service, un seul dépôt. La séparation se fait par modules, pas par réseau.
 

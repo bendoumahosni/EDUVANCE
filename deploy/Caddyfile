@@ -1,0 +1,46 @@
+# Un seul hôte, un seul certificat (Let's Encrypt, obtenu par Caddy) :
+#   /app/   → interface (servie par l'API)
+#   /auth/  → Keycloak (connexion des élèves)
+#   le reste → API
+{$PUBLIC_HOST} {
+	# Compression des fichiers statiques seulement : un flux SSE compressé
+	# serait retenu en tampon au lieu d'arriver étape par étape.
+	encode zstd gzip {
+		match {
+			header Content-Type text/html*
+			header Content-Type text/css*
+			header Content-Type text/javascript*
+			header Content-Type application/javascript*
+			header Content-Type application/json*
+			header Content-Type image/svg+xml*
+		}
+	}
+
+	# Console d'administration Keycloak et realm master : réservés aux adresses
+	# d'ADMIN_IPS. Les élèves n'en ont pas besoin ; le script de configuration
+	# passe par le réseau interne.
+	@kc_admin {
+		path /auth/admin* /auth/realms/master*
+		not remote_ip {$ADMIN_IPS}
+	}
+	respond @kc_admin "Accès réservé." 403
+
+	handle /auth* {
+		reverse_proxy keycloak:8080
+	}
+
+	redir / /app/ 302
+	redir /app /app/ 308
+
+	# Les flux SSE (text/event-stream) sont relayés sans tampon par Caddy.
+	handle {
+		reverse_proxy api:8000
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+}

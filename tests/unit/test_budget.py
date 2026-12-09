@@ -190,7 +190,15 @@ async def test_cap_too_low_for_the_first_call_closes_the_session_cleanly() -> No
 
 def test_student_facing_schema_never_carries_cost() -> None:
     fields = set(SessionTurnOut.model_fields)
-    assert fields == {"session_id", "status", "message", "review"}
+    assert fields == {
+        "session_id",
+        "status",
+        "message",
+        "review",
+        "exercise",
+        "citations",
+    }
+    assert not any("cost" in f or "token" in f for f in fields)
 
 
 def test_startup_is_refused_for_a_model_without_price() -> None:

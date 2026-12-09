@@ -1,6 +1,7 @@
 """Configuration centralisée : aucun `os.environ` ailleurs dans le code."""
 
 from functools import lru_cache
+from typing import Literal
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -17,6 +18,9 @@ class Settings(BaseSettings):
     # Origines autorisées depuis un navigateur. Vide en production (même
     # origine derrière Caddy) ; jamais "*".
     cors_origins: list[str] = []
+    # Build de l'interface (web/dist), servi sous /app s'il existe : un seul
+    # service côté serveur.
+    web_dist: str = "web/dist"
 
     database_url: str
 
@@ -67,6 +71,10 @@ class Settings(BaseSettings):
     rag_rerank_candidates: int = 10
     rag_rerank_max_output_tokens: int = 2000
     rag_rerank_timeout_seconds: float = 30.0
+    # Mode « Apprends-moi » : recherche utilisée pour fonder l'explication.
+    # L'évaluation de l'itération 5 : le reranking améliore le recall@5, pas
+    # l'hybride.
+    rag_session_mode: Literal["vector", "lexical", "hybrid", "rerank"] = "rerank"
 
     # --- Coût par séance (itération 6, AC-12, cahier §11) ---
     # Cible et plafond dur, en euros. Au-delà du plafond, la séance se termine
@@ -86,6 +94,8 @@ class Settings(BaseSettings):
     first_reply_p90_ms: int = 4000
     # AC-4 : faux positifs du Diagnostic, par fiche (cahier §15).
     ac4_max_false_positive_rate: float = 0.15
+    # AC-6 : alerte si le taux de contestation d'une fiche dépasse ce seuil.
+    ac6_max_dispute_rate: float = 0.20
     # AC-5 : taux d'abstention attendu, bornes incluses.
     ac5_min_unclassified_rate: float = 0.10
     ac5_max_unclassified_rate: float = 0.40

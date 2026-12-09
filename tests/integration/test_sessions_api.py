@@ -13,7 +13,11 @@ import pytest
 from fastapi import FastAPI
 from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 
-from eduvance.agents.session.graph import REPLY_SESSION_END, SessionGraph
+from eduvance.agents.session.graph import (
+    REPLY_CORRECT,
+    REPLY_SESSION_END,
+    SessionGraph,
+)
 from eduvance.api.dependencies import get_session_graph
 from eduvance.catalogue.loader import load_fiches
 from eduvance.db.pool import DictPool
@@ -89,6 +93,8 @@ async def test_full_session_and_tutor_never_moves_mastery(
         "status": "awaiting_answer",
         "message": f"Question discriminante {CODE}",
         "review": None,  # verdicts par passage : mode 2 seulement
+        "exercise": None,  # mode 3 seulement
+        "citations": None,
     }
 
     before = await _notion(client, student)
@@ -257,6 +263,48 @@ async def test_understand_answer_session_reviews_and_never_moves_mastery(
     # Séance close d'emblée : pas de réponse attendue.
     url = f"/sessions/{body['session_id']}/answer"
     assert (await client.post(url, json={"answer": "x"})).status_code == 409
+
+
+async def test_correct_production_counts_as_a_success_not_a_failure(
+    app: FastAPI,
+    client: httpx.AsyncClient,
+    as_principal: AsPrincipal,
+    pool: DictPool,
+    catalogue: None,
+) -> None:
+    """« Comprends ton erreur » avec une réponse juste : SymPy le reconnaît, le
+    jumeau inscrit un succès autonome, aucune fiche n'est attribuée."""
+    claim = extracted(
+        r"f'(x)=2\cos(2x)",
+        "derivative",
+        expression=r"\sin(2x)",
+        claimed=r"2\cos(2x)",
+    )
+    script = session_script(label=CODE)
+    script["ExtractionOutput"] = {"assertions": [claim]}
+    classifier = ScriptedClassifier(script)
+    await _install(app, pool, classifier)
+    student = uuid.uuid4()
+    as_principal(str(student))
+    body = _start_body(student, production=r"$f'(x)=2\cos(2x)$")
+
+    resp = await client.post("/sessions", json=body)
+    assert resp.status_code == 201, resp.text
+    out = resp.json()
+    assert out["status"] == "closed" and out["message"] == REPLY_CORRECT
+    assert out["review"] is None  # la valeur calculée ne s'affiche pas
+    assert "DiagnosticOutput" not in classifier.schemas_called()
+
+    notion = await _notion(client, student)
+    assert notion["evidence"]["autonomous_failure"] == 0
+    assert notion["evidence"]["event_count"] == 1
+    [evidence] = (
+        await client.get(
+            f"/twin/{student}/evidence", params={"notion_id": "derivee-composee"}
+        )
+    ).json()
+    assert (evidence["kind"], evidence["outcome"]) == ("solve", "success")
+    assert evidence["misconception"] is None
 
 
 async def test_own_answer_mode_still_requires_a_statement(

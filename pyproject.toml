@@ -26,6 +26,8 @@ dependencies = [
     "antlr4-python3-runtime==4.11.*",
     # Traçage (itération 6) ; inactif sans clés.
     "langfuse>=5.3,<6",
+    # Script de configuration du client Keycloak (eduvance.auth.keycloak_setup).
+    "httpx",
 ]
 
 [project.optional-dependencies]

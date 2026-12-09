@@ -6,6 +6,8 @@ import pytest
 
 from eduvance.db.pool import DictPool
 from eduvance.db.repositories.course_chunks import CourseChunkRepository
+from eduvance.db.repositories.exercises import ExerciseRepository
+from eduvance.services.exercises.bank import parse_exercises
 from eduvance.services.rag.chunking import parse_document
 from eduvance.services.rag.ingest import IngestReport, ingest
 from eduvance.services.rag.retriever import (
@@ -159,3 +161,94 @@ async def test_rag_pipeline_is_traced_step_by_step(pool: DictPool) -> None:
         "rag.fusion",
         "rag.rerank",
     } <= set(names)
+
+
+# --- Banque d'exercices du corpus : chargée par l'ingestion, choisie par SQL ---
+
+EXERCISES = r"""# Exercices
+
+```notions
+derivee-composee: Dérivée composée
+tangente: Tangente
+```
+
+## Sinus composé {#ex-sinus}
+
+```exercice
+notion: derivee-composee
+difficulte: 1
+sections: cours#composee
+verification: derivative
+fonction: \sin(3x)
+reponse: 3\cos(3x)
+```
+
+Calculer $f'(x)$ pour $f(x)=\sin(3x)$.
+
+## Puissance {#ex-puissance}
+
+```exercice
+notion: derivee-composee
+difficulte: 2
+sections: cours#produit
+verification: derivative
+fonction: (2x+1)^4
+reponse: 8(2x+1)^3
+```
+
+Calculer $f'(x)$ pour $f(x)=(2x+1)^4$.
+
+## Tangente {#ex-tangente}
+
+```exercice
+notion: tangente
+difficulte: 1
+sections: cours#tangente
+verification: expression
+reponse: 3
+```
+
+Donner le coefficient directeur de la tangente.
+"""
+
+
+async def test_exercises_are_ingested_with_the_corpus_and_picked_by_sql(
+    pool: DictPool,
+) -> None:
+    chapter, embedder = _chapter(), FakeEmbedder()
+    chunks = parse_document(DOC, chapter=chapter, document="cours")
+    sections = {c.section_ref for c in chunks}
+    bank = parse_exercises(EXERCISES, chapter=chapter, known_sections=sections)
+    async with pool.connection() as conn, conn.transaction():
+        report = await ingest(conn, chunks, embedder, chapter, bank)
+    assert (report.exercises, report.exercises_updated) == (3, 3)
+    async with pool.connection() as conn, conn.transaction():
+        again = await ingest(conn, chunks, embedder, chapter, bank)
+    assert (again.exercises_updated, again.exercises_removed) == (0, 0)
+
+    async with pool.connection() as conn:
+        repo = ExerciseRepository(conn)
+        assert await repo.notions(chapter) == [
+            ("derivee-composee", "Dérivée composée"),
+            ("tangente", "Tangente"),
+        ]
+        first = await repo.pick(chapter, "derivee-composee")
+        assert first is not None and first.id == "ex-sinus"  # le plus facile
+        # Lié aux sections expliquées d'abord, même plus difficile.
+        linked = await repo.pick(
+            chapter, "derivee-composee", sections=["cours#produit"]
+        )
+        assert linked is not None and linked.id == "ex-puissance"
+        # Jamais deux fois le même exercice dans une séance.
+        other = await repo.pick(chapter, "derivee-composee", exclude=["ex-sinus"])
+        assert other is not None and other.id == "ex-puissance"
+        none = await repo.pick(
+            chapter, "derivee-composee", exclude=["ex-sinus", "ex-puissance"]
+        )
+        assert none is None
+        stored = await repo.get(chapter, "ex-sinus")
+        assert stored == bank[0]
+
+    async with pool.connection() as conn, conn.transaction():
+        shrunk = await ingest(conn, chunks, embedder, chapter, bank[:1])
+    assert shrunk.exercises_removed == 2

@@ -28,3 +28,17 @@ class MisconceptionRepository:
             f" ON CONFLICT (code) DO UPDATE SET {updates}, updated_at = now()",
             tuple(getattr(fiche, f) for f in _FIELDS),
         )
+
+    async def get_many(self, codes: list[str]) -> dict[str, Misconception]:
+        """Fiches par code, quel que soit leur statut : le journal garde la
+        trace d'une fiche même retirée du catalogue."""
+        if not codes:
+            return {}
+        cur = await self._conn.execute(
+            f"SELECT {_COLUMNS} FROM misconceptions WHERE code = ANY(%s)",
+            (codes,),
+        )
+        return {
+            row["code"]: Misconception.model_validate(row)
+            for row in await cur.fetchall()
+        }

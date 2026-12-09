@@ -16,6 +16,7 @@ from eduvance.services.acceptance_metrics import (
 from eduvance.services.diagnostic_service import DiagnosticService
 from eduvance.services.knowledge_engine import KnowledgeEngine
 from eduvance.services.session_service import SessionService
+from eduvance.services.twin_service import TwinService
 
 
 def get_pool(request: Request) -> DictPool:
@@ -81,6 +82,7 @@ def get_acceptance_metrics(pool: PoolDep) -> AcceptanceMetrics:
         pool,
         AcceptanceThresholds(
             max_false_positive_rate=settings.ac4_max_false_positive_rate,
+            max_dispute_rate=settings.ac6_max_dispute_rate,
             min_unclassified_rate=settings.ac5_min_unclassified_rate,
             max_unclassified_rate=settings.ac5_max_unclassified_rate,
             target_cost_eur=settings.session_target_cost_eur,
@@ -92,3 +94,10 @@ def get_acceptance_metrics(pool: PoolDep) -> AcceptanceMetrics:
 
 
 AcceptanceMetricsDep = Annotated[AcceptanceMetrics, Depends(get_acceptance_metrics)]
+
+
+def get_twin_service(pool: PoolDep, engine: KnowledgeEngineDep) -> TwinService:
+    return TwinService(pool, engine)
+
+
+TwinServiceDep = Annotated[TwinService, Depends(get_twin_service)]

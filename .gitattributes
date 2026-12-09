@@ -1,0 +1,3 @@
+# Scripts et configuration exécutés sous Linux (VM, conteneurs) : fins de ligne LF.
+*.sh text eol=lf
+deploy/** text eol=lf
