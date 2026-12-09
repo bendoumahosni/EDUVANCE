@@ -69,6 +69,9 @@ class SessionState(TypedDict, total=False):
     reply: str
     # Mode 2 : verdicts du Source Checker, puis complétés par le catalogue.
     review: list[AssertionReview]
+    # Mode 1 : vérification de la production par le calcul, avant tout
+    # diagnostic. Jamais montrée à l'élève (elle contient la valeur attendue).
+    verification: list[AssertionReview]
     # Mode 3 (« Apprends-moi ») : notion choisie, ce qui a déjà été tenté lors
     # des séances passées (sections expliquées, exercices proposés), passages du
     # cours retrouvés par le RAG, exercice en cours (réponse attendue comprise :

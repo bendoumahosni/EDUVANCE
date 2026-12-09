@@ -57,6 +57,22 @@ _UNAVAILABLE = HTTPException(
 )
 
 
+_CAUSES: dict[type[Exception], str] = {
+    LearningUnavailableError: (
+        "mode « Apprends-moi » indisponible : corpus non indexé au démarrage de "
+        "l'API (relancer l'API après l'ingestion)"
+    ),
+    EmptyCatalogueError: "catalogue des fiches vide (charger le catalogue)",
+}
+
+
+def _unavailable(exc: Exception) -> HTTPException:
+    """503 pour l'élève ; la cause, elle, va au journal d'exploitation."""
+    cause = _CAUSES.get(type(exc), f"{type(exc).__name__}: {exc}")
+    logger.warning("Séance indisponible (503) : %s", cause)
+    return _UNAVAILABLE
+
+
 def _out(session_id: UUID, turn: SessionTurn) -> SessionTurnOut:
     return SessionTurnOut(
         session_id=session_id,
@@ -161,10 +177,8 @@ async def _start(
             status_code=status.HTTP_409_CONFLICT,
             detail="Cette contestation n'appelle pas de réponse à évaluer.",
         ) from exc
-    except (EmptyCatalogueError, LearningUnavailableError) as exc:
-        raise _UNAVAILABLE from exc
-    except _MODEL_ERRORS as exc:
-        raise _UNAVAILABLE from exc
+    except (EmptyCatalogueError, LearningUnavailableError, *_MODEL_ERRORS) as exc:
+        raise _unavailable(exc) from exc
     return _out(session_id, turn)
 
 
@@ -189,7 +203,7 @@ async def _answer(
             status_code=status.HTTP_409_CONFLICT, detail=str(exc)
         ) from exc
     except _MODEL_ERRORS as exc:
-        raise _UNAVAILABLE from exc
+        raise _unavailable(exc) from exc
     return _out(session_id, turn)
 
 

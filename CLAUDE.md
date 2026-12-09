@@ -31,7 +31,9 @@ Jumeau : `GET /twin/{id}/evidence`, `POST /twin/{id}/disputes` (baisse la confia
 pas l'estimation ; question supplémentaire), AC-6 dans `/metrics/acceptance`.
 La question supplémentaire d'une contestation se répond en séance `answer_dispute` :
 évaluation directe par le Tuteur (pas de rediagnostic), inscrite en `assisted`, une
-seule réponse par contestation (migration 0008). Client Keycloak : `python -m eduvance.auth.keycloak_setup`. Reste pour
+seule réponse par contestation (migration 0008). Mode 1 : la production est
+d'abord vérifiée par SymPy (Source Checker) ; juste → `solve/success`, sans
+diagnostic ; sinon Diagnostic. Plus d'échec inscrit pour une réponse juste. Client Keycloak : `python -m eduvance.auth.keycloak_setup`. Reste pour
 le critère de fin : lancer ce script, créer les comptes des élèves d'Ali, pilote. L'interface ne montre jamais le coût à l'élève (invariant 12).
 
 Hors périmètre : bascule vers les quinze fiches validées (itération 8).

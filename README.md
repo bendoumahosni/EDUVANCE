@@ -110,6 +110,12 @@ npm test && npm run typecheck
 npm run build                  # web/dist, servi par l'API sous /app
 ```
 
+**« Comprends ton erreur » vérifie d'abord la production** (invariant 7) : le
+Source Checker en extrait les calculs, SymPy les vérifie. Au moins un calcul juste
+et aucun faux → la séance se clôt sur « ta réponse est juste » et inscrit un
+`solve/success` sans fiche. Calcul faux, incomplet, ou rien de vérifiable → le
+Diagnostic, comme avant. La valeur calculée n'est jamais montrée dans ce mode.
+
 Un seul service côté serveur : si `web/dist` existe (`WEB_DIST` pour un autre
 chemin), l'API sert l'interface sous `/app/`. L'image Docker construit l'interface
 dans une première étape. Le build utilise des chemins relatifs : il fonctionne
@@ -182,6 +188,9 @@ docker compose -f docker-compose.prod.yml run --rm --no-deps api \
   python -m eduvance.catalogue.loader data/catalogue/derivabilite-provisional.json
 docker compose -f docker-compose.prod.yml run --rm --no-deps api \
   python -m eduvance.services.rag.ingest data/corpus/derivabilite --chapter derivabilite
+# Le corpus est lu au démarrage de l'API : la relancer après chaque ingestion,
+# sinon « Apprends-moi » répond 503 (cause écrite dans les logs de l'API).
+docker compose -f docker-compose.prod.yml restart api
 ```
 
 Comptes des élèves : console `https://<PUBLIC_HOST>/auth/admin/` (depuis une adresse

@@ -5,6 +5,7 @@ code, preuves `assisted` au journal ; la séance suivante relit le journal pour
 ne pas reproposer ce qui a déjà été tenté.
 """
 
+import logging
 import uuid
 from pathlib import Path
 from typing import Any
@@ -136,6 +137,7 @@ async def test_learn_mode_is_unavailable_without_course_index(
     as_principal: AsPrincipal,
     pool: DictPool,
     database_url: str,
+    caplog: pytest.LogCaptureFixture,
 ) -> None:
     await load_fiches(database_url, [make_fiche("TST-981")])
     saver = AsyncPostgresSaver(pool)  # type: ignore[arg-type]
@@ -144,5 +146,18 @@ async def test_learn_mode_is_unavailable_without_course_index(
     app.dependency_overrides[get_session_graph] = lambda: graph
     student = uuid.uuid4()
     as_principal(str(student))
-    resp = await client.post("/sessions", json=_start(student))
+    # Gestionnaire posé sur le logger lui-même : setup_logging(force=True), au
+    # démarrage de l'app, retire ceux de la racine ; et le fileConfig d'Alembic
+    # (migrations de la base de test) désactive les loggers déjà créés.
+    sessions_logger = logging.getLogger("eduvance.api.routers.sessions")
+    was_disabled, sessions_logger.disabled = sessions_logger.disabled, False
+    sessions_logger.addHandler(caplog.handler)
+    try:
+        resp = await client.post("/sessions", json=_start(student))
+    finally:
+        sessions_logger.removeHandler(caplog.handler)
+        sessions_logger.disabled = was_disabled
     assert resp.status_code == 503
+    # L'élève voit un message générique ; l'exploitation voit la cause.
+    assert "corpus non indexé" in caplog.text
+    assert "corpus" not in resp.json()["detail"]

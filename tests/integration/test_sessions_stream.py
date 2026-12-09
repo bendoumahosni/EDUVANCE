@@ -76,8 +76,12 @@ async def test_stream_announces_steps_then_the_same_turn_as_json(
     assert resp.headers["content-type"].startswith("text/event-stream")
     events = _events(resp.text)
     names = [name for name, _ in events]
-    assert names == ["progress", "turn"]
-    assert events[0][1] == {"step": "diagnose", "label": "Je lis ta production…"}
+    assert names == ["progress", "progress", "turn"]
+    # Vérification par le calcul d'abord (invariant 7), puis le Diagnostic.
+    assert [data for _, data in events[:2]] == [
+        {"step": "verify_production", "label": "Je vérifie ton calcul…"},
+        {"step": "diagnose", "label": "Je lis ta production…"},
+    ]
     turn = events[-1][1]
     assert turn["status"] == "awaiting_answer"
     assert turn["message"] == f"Question discriminante {CODE}"

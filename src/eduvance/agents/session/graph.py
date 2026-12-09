@@ -53,6 +53,7 @@ from eduvance.agents.session.routing import (
     route_after_learn_next,
     route_after_learn_prepare,
     route_after_source_check,
+    route_after_verification,
     route_entry,
 )
 from eduvance.agents.session.state import AssertionReview, PlannedEvent, SessionState
@@ -69,6 +70,11 @@ from eduvance.observability.session_scores import report_turn
 from eduvance.observability.tracing import Tracer
 
 # Contenu pédagogique adressé à l'élève quand la séance se ferme sans remédiation.
+REPLY_CORRECT = (
+    "Ta réponse est juste : je l'ai vérifiée par le calcul, il n'y a pas d'erreur "
+    "à comprendre ici. Pour revoir la méthode pas à pas, choisis « Apprends-moi » "
+    "sur cette notion."
+)
 REPLY_UNCLASSIFIED = (
     "Je ne vois pas encore d'où vient l'écart. Peux-tu m'expliquer, étape par "
     "étape, comment tu as obtenu ta réponse ?"
@@ -108,6 +114,7 @@ def budget_synthesis(values: dict[str, Any]) -> str:
 # Étapes annoncées à l'élève pendant un tour (flux SSE), au moment où elles
 # commencent : ce que le système fait, jamais son coût ni ses hypothèses.
 STEP_LABELS: dict[str, str] = {
+    "verify_production": "Je vérifie ton calcul…",
     "diagnose": "Je lis ta production…",
     "assess": "Je lis ta réponse…",
     "remediate": "Je prépare une explication…",
@@ -171,6 +178,8 @@ class SessionGraph:
         self._tutor_source = f"tutor/{TUTOR_PROMPT_VERSION}/{model_name}"
 
         graph = StateGraph(SessionState)
+        graph.add_node("verify_production", self._verify_production)
+        graph.add_node("close_correct", self._close_correct)
         graph.add_node("diagnose", self._diagnose)
         graph.add_node("ask_question", self._ask_question)
         graph.add_node("assess", self._assess)
@@ -195,7 +204,7 @@ class SessionGraph:
         graph.add_conditional_edges(
             START,
             route_entry,
-            ["diagnose", "check_source", "learn_prepare", "assess"],
+            ["verify_production", "check_source", "learn_prepare", "assess"],
         )
         graph.add_conditional_edges(
             "learn_prepare",
@@ -220,6 +229,11 @@ class SessionGraph:
         )
         graph.add_edge("classify_assertions", "conclude_review")
         graph.add_conditional_edges(
+            "verify_production",
+            route_after_verification,
+            ["close_correct", "diagnose"],
+        )
+        graph.add_conditional_edges(
             "diagnose", route_after_diagnosis, ["ask_question", "close_unclassified"]
         )
         graph.add_edge("ask_question", "assess")
@@ -230,6 +244,7 @@ class SessionGraph:
         )
         for terminal in (
             "remediate",
+            "close_correct",
             "close_unclassified",
             "close_refuted",
             "close_unclear",
@@ -465,6 +480,32 @@ class SessionGraph:
         )
 
     # --- nœuds ---
+
+    async def _verify_production(self, state: SessionState) -> dict[str, Any]:
+        """Invariant 7 : une dérivée juste se reconnaît par le calcul. Le mode
+        « Comprends ton erreur » ne présume plus que la production est fausse."""
+        verification = await self._checker.check(
+            statement=state["statement"], content=state["production"]
+        )
+        return {"verification": verification}
+
+    async def _close_correct(self, state: SessionState) -> dict[str, Any]:
+        # Production de l'élève, établie juste par SymPy : un succès autonome,
+        # sans conception erronée.
+        event: PlannedEvent = {
+            "key": "verification",
+            "kind": "solve",
+            "outcome": "success",
+            "misconception": None,
+            "occurred_at": _now(),
+            "source": self._checker.source,
+            "payload": {
+                "statement": state["statement"],
+                "production": state["production"],
+                "assertions": review_text.to_json(state["verification"]),
+            },
+        }
+        return {"reply": REPLY_CORRECT, "planned_events": [event]}
 
     async def _diagnose(self, state: SessionState) -> dict[str, Any]:
         fiches = [Misconception.model_validate(f) for f in state["fiches"]]

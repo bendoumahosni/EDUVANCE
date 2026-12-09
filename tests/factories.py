@@ -173,6 +173,8 @@ def session_script(
     palier: int = 2,
 ) -> dict[str, dict[str, Any]]:
     return {
+        # Mode 1 : rien de vérifiable par le calcul, le Diagnostic prend la main.
+        "ExtractionOutput": {"assertions": []},
         "DiagnosticOutput": {
             "observed_cues": ["facteur interne absent"],
             "label": label,
